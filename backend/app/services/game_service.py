@@ -32,6 +32,7 @@ from app.providers.exceptions import (
 from app.providers.registry import GameProviderRegistry, provider_registry as default_registry
 from app.repositories.game_account_repository import GameAccountRepository
 from app.repositories.player_stat_repository import PlayerStatRepository
+from app.repositories.profile_repository import ProfileRepository
 from app.schemas.game_account import GameAccountLinkRequest, GameAccountUpdateRequest
 
 logger = logging.getLogger("squadsync.game_service")
@@ -48,11 +49,13 @@ class GameService:
         db: AsyncSession,
         account_repo: GameAccountRepository | None = None,
         stat_repo: PlayerStatRepository | None = None,
+        profile_repo: ProfileRepository | None = None,
         registry: GameProviderRegistry | None = None,
     ) -> None:
         self.db = db
         self.account_repo = account_repo or GameAccountRepository(db)
         self.stat_repo = stat_repo or PlayerStatRepository(db)
+        self.profile_repo = profile_repo or ProfileRepository(db)
         self.registry = registry or default_registry
 
     async def link_account(
@@ -64,34 +67,33 @@ class GameService:
         Link an external game account to the user.
         If an adapter is registered for the platform, verifies account before persistence.
         """
-        # 1. Check if user already linked this specific external identifier
-        existing = await self.account_repo.get_user_account_by_platform(
-            user_id=user_id,
-            platform=payload.platform,
-            account_identifier=payload.account_identifier,
-        )
-        if existing:
-            raise ConflictException(
-                f"You have already linked this {payload.platform} account ({payload.account_identifier}) "
-                f"for {payload.game_name}."
-            )
-
+        account_identifier = payload.account_identifier
         is_verified = False
         in_game_name = payload.in_game_name
         tagline = payload.tagline
         region = payload.region
         raw_profile: dict[str, Any] = {}
 
-        # 2. If provider adapter is registered, attempt online verification
+        # 1. If provider adapter is registered, attempt online verification
         if self.registry.has_provider(payload.platform):
             provider = self.registry.get(payload.platform)
+            auth_payload = dict(payload.auth_payload or {})
+            if payload.platform.lower() == "riot":
+                if payload.in_game_name and "game_name" not in auth_payload:
+                    auth_payload["game_name"] = payload.in_game_name
+                if payload.tagline and "tagline" not in auth_payload:
+                    auth_payload["tagline"] = payload.tagline
+
             try:
                 verification = await provider.verify_account(
                     account_identifier=payload.account_identifier,
-                    auth_payload=payload.auth_payload,
+                    auth_payload=auth_payload,
+                    region=payload.region,
                 )
                 if verification.is_valid:
-                    is_verified = True
+                    is_verified = verification.is_owner
+                    if verification.account_identifier:
+                        account_identifier = verification.account_identifier
                     in_game_name = verification.in_game_name or in_game_name
                     tagline = verification.tagline or tagline
                     region = verification.region or region
@@ -104,6 +106,18 @@ class GameService:
             except ProviderException as e:
                 logger.error(f"Provider error during verification: {e.message}")
                 # We still allow linking with is_verified=False unless strict check is requested
+
+        # 2. Reject duplicates, using the identifier the provider resolved (e.g. Riot ID -> PUUID)
+        existing = await self.account_repo.get_user_account_by_platform(
+            user_id=user_id,
+            platform=payload.platform,
+            account_identifier=account_identifier,
+        )
+        if existing:
+            raise ConflictException(
+                f"You have already linked this {payload.platform} account ({in_game_name}) "
+                f"for {payload.game_name}."
+            )
 
         # 3. Handle primary account demotion if requested
         if payload.is_primary:
@@ -119,7 +133,7 @@ class GameService:
             user_id=user_id,
             game_name=payload.game_name,
             platform=payload.platform.lower(),
-            account_identifier=payload.account_identifier,
+            account_identifier=account_identifier,
             in_game_name=in_game_name,
             tagline=tagline,
             region=region,
@@ -129,7 +143,23 @@ class GameService:
             last_synced_at=datetime.now(timezone.utc) if is_verified else None,
         )
 
-        return await self.account_repo.create(new_account)
+        account = await self.account_repo.create(new_account)
+
+        # 5. Automatically sync external avatar (e.g. Steam/Riot) to user's GamerProfile (PFP)
+        ext_avatar = raw_profile.get("avatar_url") if raw_profile else None
+        if ext_avatar and self.profile_repo:
+            try:
+                user_profile = await self.profile_repo.get_by_user_id(user_id)
+                if user_profile:
+                    await self.profile_repo.update_profile(
+                        user_profile,
+                        {"avatar": ext_avatar, "avatar_url": ext_avatar}
+                    )
+                    logger.info(f"Updated user {user_id} profile picture from {payload.platform}: {ext_avatar}")
+            except Exception as e:
+                logger.warning(f"Could not auto-update profile avatar from {payload.platform} account: {e}")
+
+        return account
 
     async def get_user_accounts(
         self,
@@ -176,9 +206,9 @@ class GameService:
             auth_payload=auth_payload,
         )
 
-        if not result.is_valid:
+        if not result.is_valid or not result.is_owner:
             raise ValidationException(
-                result.error_message or "External account verification failed."
+                result.error_message or "Sign in through the platform to prove you own this account."
             )
 
         updated = await self.account_repo.update_sync_data(
@@ -228,7 +258,7 @@ class GameService:
             in_game_name=in_game_name,
             tagline=tagline,
             region=region,
-            is_verified=True,
+            is_verified=account.is_verified,
         ) or account
 
         # 2. Upsert PlayerStats records
@@ -236,14 +266,13 @@ class GameService:
         for stat_data in sync_result.stats:
             stat_attributes = {
                 "rank": stat_data.rank,
-                "rank_tier": stat_data.rank_tier,
-                "rank_rating": stat_data.rank_rating,
+                "rank_rating": stat_data.rank_rating or 0,
                 "peak_rank": stat_data.peak_rank,
                 "matches_played": stat_data.matches_played,
                 "wins": stat_data.wins,
                 "losses": stat_data.losses,
-                "win_rate": stat_data.win_rate,
-                "kd_ratio": stat_data.kd_ratio,
+                "win_rate": stat_data.win_rate or 0.0,
+                "kd_ratio": stat_data.kd_ratio or 0.0,
                 "headshot_percentage": stat_data.headshot_percentage,
                 "damage_per_round": stat_data.damage_per_round,
                 "raw_stats_data": stat_data.raw_stats,

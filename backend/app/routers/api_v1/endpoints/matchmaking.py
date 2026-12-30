@@ -1,11 +1,6 @@
-"""
-FastAPI endpoints for Matchmaking & Squad Recommendation:
-- POST /matchmaking/compatibility: Pairwise compatibility evaluation
-- POST /matchmaking/recommend-squad: Algorithmic squad recommendation
-- POST /matchmaking/evaluate-team: Team balance and missing roles evaluation
-"""
+from typing import Any
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 
 from app.core.dependencies import CurrentUser, MatchmakingServiceDep
 from app.schemas.common import ApiResponse
@@ -19,7 +14,6 @@ from app.schemas.matchmaking import (
 )
 
 router = APIRouter()
-
 
 @router.post(
     "/compatibility",
@@ -40,6 +34,7 @@ async def evaluate_player_compatibility(
     result = await matchmaking_service.calculate_player_compatibility(
         user_a_id=current_user.id,
         user_b_id=payload.target_user_id,
+        game_name=payload.game_name,
     )
     return ApiResponse.ok(
         data=result,
@@ -91,14 +86,48 @@ async def evaluate_team(
     current_user: CurrentUser,
     matchmaking_service: MatchmakingServiceDep,
 ) -> ApiResponse[SquadComposition]:
-    """Evaluate full team balance, missing roles, and warnings for specified player IDs or roles."""
-    result = await matchmaking_service.evaluate_team(
-        user_ids=payload.user_ids,
-        roles=payload.roles,
-        player_ids=payload.player_ids,
-        game_name=payload.game_name,
-    )
+    """Evaluate full team balance, missing roles, and warnings for real players."""
+    result = await matchmaking_service.evaluate_team(user_ids=payload.user_ids, game_name=payload.game_name)
     return ApiResponse.ok(
         data=result,
         message="Team composition evaluated successfully.",
     )
+
+
+@router.get(
+    "/candidates",
+    status_code=status.HTTP_200_OK,
+    summary="List Real Matchmaking Candidates",
+    description="Returns real players from the database with roles, ranks, DNA archetypes, and calculated match compatibility.",
+)
+async def get_matchmaking_candidates(
+    current_user: CurrentUser,
+    matchmaking_service: MatchmakingServiceDep,
+    game_name: str = Query(default="Valorant", max_length=100),
+    limit: int = Query(default=30, ge=1, le=100),
+) -> ApiResponse[list[dict[str, Any]]]:
+    """Retrieve players of the chosen game for squad drafting, best match first."""
+    me = await matchmaking_service.build_candidate_profile(current_user.id, game_name)
+    candidates = await matchmaking_service.find_candidates(current_user.id, game_name, limit)
+
+    data = [
+        {
+            "id": str(c.user_id),
+            "name": c.display_name or c.username,
+            "username": c.username,
+            "role": c.primary_role,
+            "secondary_role": c.secondary_role,
+            "desc": c.personality,
+            "match": round(matchmaking_service.engine.evaluate_pair(me, c).overall_compatibility_pct),
+            "rank": c.rank,
+            "mmr": c.mmr if c.rank else None,
+            "avatar": c.avatar_url,
+            "win_rate": c.win_rate if c.matches_played else None,
+            "communication": c.communication,
+            "region": c.region or None,
+        }
+        for c in candidates
+    ]
+    data.sort(key=lambda c: c["match"], reverse=True)
+
+    return ApiResponse.ok(data=data, message=f"Retrieved {len(data)} {game_name} players.")

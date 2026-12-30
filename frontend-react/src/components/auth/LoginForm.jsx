@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { LogIn, AlertCircle } from 'lucide-react';
+import { playLoginErrorSound } from '../../utils/audio';
 
 export default function LoginForm() {
   const { login, setAuthModalMode } = useAuth();
@@ -17,6 +18,7 @@ export default function LoginForm() {
     try {
       await login(emailOrUsername, password);
     } catch (err) {
+      playLoginErrorSound();
       setStatus({
         type: 'error',
         message: err.message || 'Invalid email or password.',
@@ -106,6 +108,86 @@ export default function LoginForm() {
             </>
           )}
         </button>
+
+        {/* QUICK DEMO ACCOUNTS HELPER (these accounts only exist in development) */}
+        {import.meta.env.DEV && (
+          <div style={{ marginTop: '16px', padding: '12px 14px', borderRadius: '14px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Quick 1-Click Demo Login:
+              </span>
+              <span style={{ fontSize: '10px', color: 'var(--cyan)', fontFamily: 'var(--font-geistmono)' }}>
+                Pass: password123
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="glassBtn"
+                onClick={() => {
+                  setEmailOrUsername('ProGamer');
+                  setPassword('password123');
+                }}
+                title="Demo Account (All-Rounder / Team Captain)"
+                style={{ fontSize: '11px', padding: '6px 11px', borderRadius: '8px', borderColor: 'rgba(34, 211, 238, 0.3)', color: 'var(--cyan)' }}
+              >
+                ProGamer
+              </button>
+
+              <button
+                type="button"
+                className="glassBtn"
+                onClick={() => {
+                  setEmailOrUsername('Nova');
+                  setPassword('password123');
+                }}
+                title="Controller / Smokes Operator"
+                style={{ fontSize: '11px', padding: '6px 11px', borderRadius: '8px' }}
+              >
+                Nova
+              </button>
+
+              <button
+                type="button"
+                className="glassBtn"
+                onClick={() => {
+                  setEmailOrUsername('Shadow');
+                  setPassword('password123');
+                }}
+                title="Duelist / Apex Fragger"
+                style={{ fontSize: '11px', padding: '6px 11px', borderRadius: '8px' }}
+              >
+                Shadow
+              </button>
+
+              <button
+                type="button"
+                className="glassBtn"
+                onClick={() => {
+                  setEmailOrUsername('PhoenixCarry');
+                  setPassword('password123');
+                }}
+                title="Phoenix Entry Specialist"
+                style={{ fontSize: '11px', padding: '6px 11px', borderRadius: '8px' }}
+              >
+                PhoenixCarry
+              </button>
+
+              <button
+                type="button"
+                className="glassBtn"
+                onClick={() => {
+                  setEmailOrUsername('admin@squadsync.gg');
+                  setPassword('password123');
+                }}
+                title="Platform Administrator"
+                style={{ fontSize: '11px', padding: '6px 11px', borderRadius: '8px', color: '#ff6363', borderColor: 'rgba(255, 99, 99, 0.3)' }}
+              >
+                Admin
+              </button>
+            </div>
+          </div>
+        )}
       </form>
 
       <p style={{ marginTop: '24px', textAlign: 'center', fontSize: '13px', color: 'var(--text2)' }}>

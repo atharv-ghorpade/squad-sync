@@ -38,9 +38,8 @@ export const gameApi = {
   },
 
   // Steam & OpenDota specific endpoints
-  getSteamLoginUrl: async (returnTo = null) => {
-    const params = returnTo ? { return_to: returnTo } : {};
-    return apiClient.get('/games/steam/login', { params });
+  getSteamLoginUrl: async () => {
+    return apiClient.get('/games/steam/login');
   },
 
   getDota2Profile: async () => {

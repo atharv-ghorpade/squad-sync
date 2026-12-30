@@ -12,9 +12,10 @@ import logging
 from typing import Any
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, status
 
 from app.core.dependencies import CurrentUser, Dota2ServiceDep
+from app.routers.api_v1.oauth_popup import CallbackUser, popup_response
 from app.schemas.common import ApiResponse
 from app.schemas.dota2 import (
     Dota2SyncResponse,
@@ -38,12 +39,8 @@ router = APIRouter()
 )
 async def get_steam_login_url(
     dota2_service: Dota2ServiceDep,
-    return_to: str | None = Query(
-        None,
-        description="Optional custom frontend callback URL where Steam redirects with assertion parameters",
-    ),
 ) -> ApiResponse[SteamLoginUrlResponse]:
-    url_data = dota2_service.get_steam_login_url(return_to=return_to)
+    url_data = dota2_service.get_steam_login_url()
     return ApiResponse.ok(
         data=url_data,
         message="Steam OpenID authentication URL generated successfully",
@@ -52,7 +49,6 @@ async def get_steam_login_url(
 
 @router.get(
     "/steam/callback",
-    response_model=ApiResponse[dict[str, Any]],
     summary="Steam OpenID Callback & Ownership Verification",
     description=(
         "Processes the callback from Steam OpenID 2.0. Verifies cryptographic signature with Valve's "
@@ -62,9 +58,12 @@ async def get_steam_login_url(
 )
 async def steam_callback(
     request: Request,
-    current_user: CurrentUser,
     dota2_service: Dota2ServiceDep,
-) -> ApiResponse[dict[str, Any]]:
+    user: CallbackUser,
+) -> Any:
+    if user is None:
+        return popup_response("Steam", "STEAM_OPENID_RESPONSE")
+
     # Extract all OpenID parameters from the incoming query string
     openid_params = dict(request.query_params)
     if not openid_params:
@@ -74,19 +73,21 @@ async def steam_callback(
         )
 
     linked_account = await dota2_service.verify_and_link_steam(
-        user_id=current_user.id,
+        user_id=user.id,
         openid_params=openid_params,
     )
 
+    data = {
+        "account_id": str(linked_account.id),
+        "steam_id": linked_account.account_identifier,
+        "player_name": linked_account.in_game_name,
+        "is_verified": linked_account.is_verified,
+        "game_name": linked_account.game_name,
+        "platform": linked_account.platform,
+    }
+
     return ApiResponse.ok(
-        data={
-            "account_id": str(linked_account.id),
-            "steam_id": linked_account.account_identifier,
-            "player_name": linked_account.in_game_name,
-            "is_verified": linked_account.is_verified,
-            "game_name": linked_account.game_name,
-            "platform": linked_account.platform,
-        },
+        data=data,
         message="Steam account ownership verified and linked successfully",
     )
 
@@ -119,6 +120,8 @@ async def sync_dota2(
 
         if not account and account_id:
             account = await dota2_service.account_repo.get_by_id(account_id)
+            if account and account.user_id != current_user.id:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Game account not found.")
 
         target_acc_id = account.id if account else account_id or uuid.uuid4()
         background_tasks.add_task(

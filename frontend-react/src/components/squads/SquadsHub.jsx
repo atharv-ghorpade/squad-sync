@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import SquadCard from './SquadCard';
 import CreateSquadModal from './CreateSquadModal';
 import { Shield, Plus, RefreshCw, Loader2 } from 'lucide-react';
+import { triggerAppNotification } from '../../utils/audio';
 
 export default function SquadsHub({ onOpenSquadChat }) {
   const { user } = useAuth();
@@ -31,6 +32,9 @@ export default function SquadsHub({ onOpenSquadChat }) {
 
   useEffect(() => {
     fetchSquads();
+    // e.g. an invitation accepted from the notification bell
+    window.addEventListener('squadsync_notification', fetchSquads);
+    return () => window.removeEventListener('squadsync_notification', fetchSquads);
   }, [user]);
 
   const handleRefresh = () => {
@@ -40,7 +44,19 @@ export default function SquadsHub({ onOpenSquadChat }) {
 
   const handleSquadCreated = (newSquad) => {
     setSquads((prev) => [newSquad, ...prev]);
+    triggerAppNotification({
+      id: `sq-${Date.now()}`,
+      type: 'squad_created',
+      title: 'Squad Formed',
+      message: `Squad "${newSquad?.name || 'New Squad'}" created and ready!`,
+      time: 'Just now',
+      read: false,
+    });
     fetchSquads();
+  };
+
+  const handleSquadDeleted = (squadId) => {
+    setSquads((prev) => prev.filter((s) => s.id !== squadId));
   };
 
   return (
@@ -146,6 +162,7 @@ export default function SquadsHub({ onOpenSquadChat }) {
               key={squad.id}
               squad={squad}
               onSquadUpdated={fetchSquads}
+              onSquadDeleted={handleSquadDeleted}
               onOpenSquadChat={onOpenSquadChat}
             />
           ))}

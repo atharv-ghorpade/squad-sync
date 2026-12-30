@@ -16,13 +16,13 @@ FRONTEND_DIR = ROOT_DIR / "frontend-react"
 
 def get_python_executable():
     """Returns the virtualenv Python if present, otherwise system Python."""
-    venv_python_win = BACKEND_DIR / ".venv" / "Scripts" / "python.exe"
-    venv_python_posix = BACKEND_DIR / ".venv" / "bin" / "python"
-    
-    if venv_python_win.exists():
-        return str(venv_python_win)
-    elif venv_python_posix.exists():
-        return str(venv_python_posix)
+    for base in [ROOT_DIR, BACKEND_DIR]:
+        venv_python_win = base / ".venv" / "Scripts" / "python.exe"
+        venv_python_posix = base / ".venv" / "bin" / "python"
+        if venv_python_win.exists():
+            return str(venv_python_win)
+        elif venv_python_posix.exists():
+            return str(venv_python_posix)
     return sys.executable
 
 def check_postgres():
@@ -74,6 +74,17 @@ def main():
     if pg_online:
         print(f"[+] PostgreSQL Database : Online ({pg_host}:{pg_port}/squadsync_db)")
         pg_status_str = f"{pg_host}:{pg_port}/squadsync_db (Connected)"
+        # Ensure database tables and pre-seeded accounts exist
+        try:
+            print("[*] Verifying pre-seeded demo accounts in database...")
+            subprocess.run(
+                [py_exec, "seed_data.py"],
+                cwd=str(BACKEND_DIR),
+                capture_output=True,
+                timeout=20,
+            )
+        except Exception as e:
+            print(f"[!] Note on auto-seed: {e}")
     else:
         print(f"[!] PostgreSQL Database : OFFLINE or UNREACHABLE on {pg_host}:{pg_port}")
         print("    To initialize the database, run: python backend/setup_database.py")

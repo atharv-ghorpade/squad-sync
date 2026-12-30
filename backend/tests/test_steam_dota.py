@@ -17,6 +17,7 @@ import uuid
 from httpx import AsyncClient
 import pytest
 
+from app.core.config import settings
 from app.models.game_account import GameAccount
 from app.models.player_stat import PlayerStat
 from app.models.user import User
@@ -163,11 +164,11 @@ def test_get_steam_login_url():
     mock_db = AsyncMock()
     service = Dota2Service(mock_db)
 
-    res = service.get_steam_login_url(return_to="http://localhost:3000/callback")
+    res = service.get_steam_login_url()
     assert "https://steamcommunity.com/openid/login" in res.login_url
     assert "openid.mode=checkid_setup" in res.login_url
-    assert "return_to=http%3A%2F%2Flocalhost%3A3000%2Fcallback" in res.login_url
-    assert res.return_to == "http://localhost:3000/callback"
+    assert res.return_to == settings.STEAM_RETURN_URL
+    assert "token" not in res.login_url
 
 
 @pytest.mark.asyncio
@@ -183,6 +184,7 @@ async def test_verify_and_link_steam():
 
     mock_steam_provider.verify_account.return_value = AccountVerificationResult(
         is_valid=True,
+        is_owner=True,
         account_identifier=steam_id,
         in_game_name="Valkyrie",
         region="us",
@@ -212,6 +214,62 @@ async def test_verify_and_link_steam():
     assert account.in_game_name == "Valkyrie"
     assert account.is_verified is True
     assert mock_account_repo.create.called
+
+
+@pytest.mark.asyncio
+async def test_verify_and_link_steam_updates_profile_avatar():
+    """Verify linking Steam automatically updates the user's GamerProfile avatar to the Steam PFP."""
+    from app.models.gamer_profile import GamerProfile
+
+    mock_db = AsyncMock()
+    mock_account_repo = AsyncMock()
+    mock_stat_repo = AsyncMock()
+    mock_profile_repo = AsyncMock()
+    mock_steam_provider = AsyncMock()
+
+    user_id = uuid.uuid4()
+    steam_id = "76561198028745818"
+    steam_pfp = "https://avatars.steamstatic.com/sample_full.jpg"
+
+    mock_steam_provider.verify_account.return_value = AccountVerificationResult(
+        is_valid=True,
+        is_owner=True,
+        account_identifier=steam_id,
+        in_game_name="Valkyrie",
+        region="us",
+        metadata={"steam_id": steam_id, "avatar_url": steam_pfp},
+    )
+    mock_account_repo.get_user_account_by_platform.return_value = None
+    mock_account_repo.create.side_effect = lambda acc: acc
+
+    existing_profile = GamerProfile(
+        user_id=user_id,
+        display_name="OldName",
+        avatar="https://default-avatar.png",
+        avatar_url="https://default-avatar.png",
+    )
+    mock_profile_repo.get_by_user_id.return_value = existing_profile
+
+    service = Dota2Service(
+        db=mock_db,
+        account_repo=mock_account_repo,
+        stat_repo=mock_stat_repo,
+        profile_repo=mock_profile_repo,
+        steam_provider=mock_steam_provider,
+    )
+
+    openid_params = {
+        "openid.claimed_id": f"https://steamcommunity.com/openid/id/{steam_id}",
+        "openid.sig": "signature_abc",
+    }
+
+    await service.verify_and_link_steam(user_id=user_id, openid_params=openid_params)
+
+    assert mock_profile_repo.update_profile.called
+    update_args = mock_profile_repo.update_profile.call_args[0]
+    assert update_args[0] == existing_profile
+    assert update_args[1]["avatar"] == steam_pfp
+    assert update_args[1]["avatar_url"] == steam_pfp
 
 
 @pytest.mark.asyncio
@@ -313,6 +371,7 @@ async def test_sync_dota2_account_persists_raw_and_stats():
     assert result.recent_matches[0].won is True
     assert mock_account_repo.update.called
     assert mock_stat_repo.upsert_stat.called
+    PlayerStat(**mock_stat_repo.upsert_stat.call_args.kwargs["stat_attributes"])
 
 
 # ==============================================================================
@@ -327,6 +386,19 @@ async def test_steam_login_url_endpoint(client: AsyncClient):
     json_data = res.json()
     assert json_data["success"] is True
     assert "https://steamcommunity.com/openid/login" in json_data["data"]["login_url"]
+
+
+@pytest.mark.asyncio
+async def test_steam_callback_page_and_auth(client: AsyncClient):
+    """The browser popup gets a page without user data; linking itself needs the Authorization header."""
+    url = "/api/v1/games/steam/callback?openid.sig=x&evil=</script><script>alert(1)</script>"
+    page = await client.get(url, headers={"Accept": "text/html"})
+    assert page.status_code == 200
+    assert "STEAM_OPENID_RESPONSE" in page.text
+    assert "alert(1)" not in page.text
+    assert "'*'" not in page.text
+
+    assert (await client.get(url + "&token=abc")).status_code == 401
 
 
 @pytest.mark.asyncio
