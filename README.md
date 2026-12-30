@@ -2,7 +2,7 @@
 
 # SquadSync 🎮
 
-**AI-powered squad matchmaking for competitive gamers**
+**Find teammates who fit the way you play**
 
 *Built with FastAPI · React · PostgreSQL · WebSockets*
 
@@ -17,9 +17,11 @@
 
 ## What is SquadSync?
 
-SquadSync is an AI-powered matchmaking and team-building platform for competitive gamers. It goes beyond rank-based pairing by profiling each player's **Gamer DNA™** — a behavioral fingerprint capturing communication style, tactical role, aggression level, tilt resistance, and leadership tendencies — then uses ML clustering to assemble squads with genuine synergy.
+SquadSync helps gamers find teammates. You answer five quick questions, and your answers become your **Gamer DNA™**: how you lead, communicate and play. SquadSync then lists players of your game with a match score, so you can draft a squad and invite them.
 
-Supports **VALORANT, CS2, Apex Legends, Rainbow Six Siege, Dota 2**, and **Call of Duty** with native Riot Games and Steam/OpenDota API integrations.
+Matching uses fixed scoring rules, not a trained machine-learning model.
+
+The matchmaker supports **VALORANT, CS2, Apex Legends, Rainbow Six Siege** and **Call of Duty**. You can also link Riot and Steam accounts; Steam includes Dota 2 stats.
 
 > Built per IEEE 830 Software Requirements Specification by **Gaurav Ghude, Yash Patil, Atharv Ghorpade, and Ankur Kesarkar** at Vidyalankar Institute of Technology, Mumbai.
 
@@ -27,20 +29,24 @@ Supports **VALORANT, CS2, Apex Legends, Rainbow Six Siege, Dota 2**, and **Call 
 
 ## Features
 
-| # | Feature | Description |
-|---|---------|-------------|
-| 1 | **Gamer DNA™ Profiling** | 10-point behavioral questionnaire scoring aggression, tactical sense, tilt resistance, leadership, and communication style |
-| 2 | **AI Role Classification** | ML clustering predicting primary & secondary in-game roles (Duelist, Controller, Sentinel, etc.) |
-| 3 | **Compatibility Engine** | Pairwise synergy scoring (0–100%) with explainable matching justifications |
-| 4 | **Squad Hub & Smart Formation** | Create Duo / Trio / 5-Stack squads, invite teammates, missing role detection, and manage rosters |
-| 5 | **Friends Network** | Global player discovery, friend request flow, online status grid |
-| 6 | **Esports News Portal** | Real-time news feed via NewsAPI.org with TTL DB caching, game & category filters, and admin publishing |
-| 7 | **Real-Time Chat** | Low-latency (<1 s) WebSocket tactical chat — DMs, squad channels, typing indicators |
-| 8 | **Admin Console** | Platform KPI telemetry, account moderation, 48-hour SLA conduct reports |
-| 9 | **Game Integrations** | Steam OpenID / Dota 2 stats via OpenDota, Riot RSO for VALORANT / LoL accounts |
-| 10 | **Password Recovery & Reset** | Two-stage cryptographic token recovery with live security strength compliance checks |
-| 11 | **Profile Picture / Media Upload** | Multipart avatar image uploads (PNG, JPG, WEBP, GIF, max 5MB) with local static mounts |
-| 12 | **In-App Activity & Notification Center** | Real-time notification bell dropdown with 1-click friend accept/decline and system status alerts |
+| Feature | What it does |
+|---------|--------------|
+| **Gamer DNA™** | A 5-question survey that gives you a play style, a suggested role and a shareable card |
+| **Matchmaker** | Three steps: Gamer DNA, choose a game, draft your squad. Shows a match score for each player and for the squad |
+| **Squads** | Up to 5 players. Invited players join only after they accept; the leader can cancel an invitation |
+| **Friends** | Search players, send requests, block, and see who is online |
+| **Chat** | Live direct and squad chat that reconnects by itself |
+| **Notifications** | Friend requests and squad invitations in the bell menu |
+| **Profile** | Avatar upload, games, roles, region and linked game accounts |
+| **News** | Gaming news from NewsAPI.org, or built-in sample articles when no key is set |
+| **Admin** | Platform numbers, user suspension and player reports |
+| **Accounts** | Login that renews itself, 15-minute lockout after 5 wrong passwords, password reset |
+
+### Known limits
+
+- **Password reset emails are not sent yet.** In development the API returns the reset code; in production a reset cannot be completed.
+- **Riot sign-in** needs approved Riot credentials. Real VALORANT ranks also need a Riot production key.
+- The website has no automated tests yet; the backend does.
 
 ---
 
@@ -83,17 +89,17 @@ squad-sync/
 │   │   │           └── health.py
 │   │   ├── routers/                # Endpoint handler modules (imported by api/)
 │   │   │   └── api_v1/
-│   │   │       └── endpoints/      # auth, chat, matchmaking, admin, profile, news, ... (20 files)
+│   │   │       └── endpoints/      # auth, chat, matchmaking, admin, profile, news, ...
 │   │   ├── core/                   # Config, database, security, DI, exceptions
-│   │   │   ├── compatibility/      # AI compatibility engine
-│   │   │   ├── matchmaking/        # AI matchmaking engine
+│   │   │   ├── compatibility/      # Compatibility engine
+│   │   │   ├── matchmaking/        # Matchmaking engine
 │   │   │   ├── role_classifier/    # Role classification engine
 │   │   │   ├── skill_profile/      # Skill profile generator
 │   │   │   ├── squad_recommendation/
 │   │   │   └── explanation/        # Explainability engine
-│   │   ├── models/                 # SQLAlchemy ORM models (13 tables)
+│   │   ├── models/                 # SQLAlchemy ORM models
 │   │   ├── schemas/                # Pydantic request/response schemas
-│   │   ├── services/               # Business logic layer (23 services)
+│   │   ├── services/               # Business logic layer
 │   │   ├── repositories/           # Database access layer (CRUD)
 │   │   ├── providers/              # External API providers (Riot, Steam, OpenDota)
 │   │   ├── middleware/             # CORS, request logging, correlation IDs
@@ -101,7 +107,7 @@ squad-sync/
 │   ├── static/                     # User uploads and avatar assets
 │   │   └── avatars/                # Uploaded profile pictures
 │   ├── alembic/                    # Database migration scripts
-│   ├── tests/                      # Pytest suite (268+ tests across 31 modules)
+│   ├── tests/                      # Pytest suite
 │   ├── setup_database.py           # Automated PostgreSQL migration & demo seeder
 │   ├── seed_data.py                # Rich test account, roster, and news data
 │   ├── .env.example                # Environment variable template
@@ -117,12 +123,11 @@ squad-sync/
 │       │   ├── common/             # Navbar, NotificationDropdown, report modals
 │       │   ├── friends/            # Friends network hub & request management
 │       │   ├── landing/            # Landing page
-│       │   ├── matchmaker/         # 4-step AI matchmaker (DNA survey → AI draft)
+│       │   ├── matchmaker/         # 3-step matchmaker (survey, game, draft)
 │       │   ├── news/               # Esports news portal & admin publishing modal
 │       │   ├── profile/            # Gamer Profile, Avatar file upload & DNA Card
 │       │   └── squads/             # Squad creation & roster management
 │       ├── context/                # AuthContext provider
-│       ├── hooks/                  # Custom React hooks
 │       └── utils/                  # Utility functions
 │
 ├── docs/                           # IEEE 830 SRS & design documentation
@@ -138,96 +143,94 @@ squad-sync/
 
 ## Quick Start
 
-### Prerequisites
+You need **Python 3.12+**, **Node.js 20.19+ or 22.12+**, and either **Docker Desktop** or your own **PostgreSQL**.
 
-| Tool | Min Version | Purpose |
-|------|-------------|---------|
-| Python | 3.12 | Backend runtime |
-| Node.js | 18 | Frontend build / dev server |
-| npm | 9 | Frontend package manager |
+Run every command from the project folder. The commands are for Windows PowerShell; see the note below for macOS / Linux.
 
----
+### First time only
 
-### Database Initialization (PostgreSQL)
+**1. Install the backend packages**
 
-SquadSync runs on PostgreSQL. To verify connection, create `squadsync_db`, run Alembic migrations, and seed demo records in one step:
-
-```bash
-# Windows Command Prompt / Double-click
-setup_db.bat
-
-# PowerShell
-./setup_db.ps1
-
-# Or via Python directly
-python backend/setup_database.py
+```powershell
+python -m venv backend/.venv
+backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
 ```
 
-> **Using Docker?** Run `docker compose up -d` to spin up a pre-configured PostgreSQL 16 container on port `5431`.
+**2. Install the website packages**
 
----
+```powershell
+npm install --prefix frontend-react
+```
 
-### Option 1 — One-Command Launcher (Recommended)
+**3. Create the settings file**
 
-Starts both servers simultaneously:
+```powershell
+cp backend/.env.example backend/.env
+```
 
-```bash
+Open `backend/.env` and replace `your_secure_db_password` in **both** places: `POSTGRES_PASSWORD` and `DATABASE_URL`.
+
+- **Docker database:** the password is `root`.
+- **Your own PostgreSQL:** use your own password, and change port `5431` in both places if yours is different (usually `5432`).
+
+**4. Start the database** (Docker only; skip this if you use your own PostgreSQL)
+
+```powershell
+docker compose up -d
+```
+
+**5. Create the tables and demo data**
+
+```powershell
+backend/.venv/Scripts/python backend/setup_database.py
+```
+
+> **macOS / Linux:** use `python3` instead of `python`, and `backend/.venv/bin/python` instead of `backend/.venv/Scripts/python`.
+
+### Every time
+
+Make sure the database is running (`docker compose up -d` if you use Docker), then:
+
+```powershell
 python run.py
 ```
 
-Or use the platform shortcuts:
+This starts the backend and the website together. Press `Ctrl+C` to stop both. On Windows you can also double-click `start.bat`.
 
-```bash
-# Windows (double-click, or from cmd)
-start.bat
+| Open | URL |
+|------|-----|
+| Website | http://localhost:5173 |
+| API documentation | http://127.0.0.1:8000/docs |
+| Health check | http://127.0.0.1:8000/health |
 
-# PowerShell
-./start.ps1
-```
+### Demo logins
 
-**Services started:**
+Created only when `ENVIRONMENT=development`. Never use them on a public server.
 
-| Service | URL |
+| Account | Email | Password |
+|---------|-------|----------|
+| Player | `gamer@squadsync.gg` | `password123` |
+| Admin | `admin@squadsync.gg` | `password123` |
+
+### If something goes wrong
+
+| Problem | Fix |
 |---------|-----|
-| Frontend (React) | http://localhost:5173 |
-| Backend API | http://127.0.0.1:8000 |
-| Swagger UI | http://127.0.0.1:8000/docs |
-| Health Check | http://127.0.0.1:8000/health |
-| WebSocket Chat | ws://127.0.0.1:8000/api/v1/chat/ws |
+| "PostgreSQL Database : OFFLINE" | Start the database, and check the port in `backend/.env` |
+| Password error when connecting to the database | Set the right password in both `POSTGRES_PASSWORD` and `DATABASE_URL` |
+| "Port 8000 is already in use" | Another backend is running. Close it first |
+| "npm not found", or the website does not start | Install or update Node.js |
+| Docker says port 5431 is already in use | Another PostgreSQL uses it. Stop that one, or use it instead of Docker |
 
----
+### Run the two parts separately
 
-### Option 2 — Run Services Individually
-
-#### Backend
-
-```bash
+```powershell
+# Terminal 1
 cd backend
+.venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
 
-# Create virtual environment
-python -m venv .venv
-
-# Activate (Windows)
-.venv\Scripts\activate
-# Activate (macOS / Linux)
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Copy environment config
-cp .env.example .env   # Then edit .env with your keys
-
-# Run development server
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-#### Frontend
-
-```bash
+# Terminal 2
 cd frontend-react
-
-npm install
 npm run dev
 ```
 
@@ -235,7 +238,7 @@ npm run dev
 
 ## Environment Configuration
 
-Copy `backend/.env.example` to `backend/.env` and set:
+The main settings in `backend/.env`:
 
 ```env
 # Required for production — generate with: openssl rand -hex 32
@@ -245,9 +248,10 @@ SECRET_KEY=your-cryptographically-secure-secret-key
 ENVIRONMENT=development
 
 # PostgreSQL (5431 is the port of the Docker database)
-DATABASE_URL=postgresql+asyncpg://user:password@localhost:5431/squadsync_db
+DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5431/squadsync_db
 
-# Optional — External API Integrations
+# Optional — leave the Riot values empty until you have real ones
+NEWS_API_KEY=                # newsapi.org key (for live news)
 STEAM_API_KEY=               # Steam Web API key (for Dota 2 stats)
 RIOT_API_KEY=                # Riot Games API key (for VALORANT/LoL accounts)
 RIOT_CLIENT_ID=              # Riot RSO OAuth client ID
@@ -300,9 +304,9 @@ Run a specific test module:
 pytest tests/test_matchmaking.py -v
 ```
 
-The test suite covers **268+ test cases** across 31 modules including:
+The test suite covers:
 - Auth flows, JWT validation, bcrypt hashing, and password recovery
-- AI matchmaking, compatibility, and role classification engines
+- Matchmaking, compatibility, and role classification engines
 - Game integrations (Riot, Steam, OpenDota) — verified and mocked
 - WebSocket chat, squad management, friendship flows, and presence
 - Multipart profile avatar uploads and file validation
@@ -374,7 +378,7 @@ FastAPI (Uvicorn, port 8000)
   │                       │       │                       │
   │                       │       │                       └── PostgreSQL
   │                       │       │
-  │                       │       └── AI Engines (app/core/)
+  │                       │       └── Scoring engines (app/core/)
   │                       │               ├── Compatibility Engine
   │                       │               ├── Role Classifier
   │                       │               ├── Matchmaking Engine

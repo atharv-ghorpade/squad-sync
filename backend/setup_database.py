@@ -132,6 +132,7 @@ async def run_alembic_migrations():
 
     try:
         cfg = Config(str(alembic_ini_path))
+        cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))  # works from any folder
         await asyncio.to_thread(command.upgrade, cfg, "head")
         print_success("Alembic schema migrations successfully applied to 'head'!")
         return True
