@@ -129,7 +129,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <UserPlus size={20} color="var(--cyan)" />
             <h2 style={{ fontSize: '20px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-              Invite Player to Squad
+              Invite a player
             </h2>
           </div>
           <p style={{ color: 'var(--text2)', fontSize: '13px', margin: 0 }}>
@@ -188,7 +188,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
               fontWeight: activeTab === 'search' ? 600 : 500,
             }}
           >
-            Search Global Players
+            Search all players
           </button>
         </div>
 
@@ -196,7 +196,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
         {activeTab === 'friends' && (
           <div style={{ marginBottom: '20px' }}>
             <span style={{ display: 'block', fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', marginBottom: '8px' }}>
-              CHOOSE FROM CONNECTED FRIENDS
+              Your friends
             </span>
 
             {loadingFriends ? (
@@ -206,7 +206,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
               </div>
             ) : availableFriends.length === 0 ? (
               <div style={{ padding: '20px', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', textAlign: 'center', color: 'var(--text2)', fontSize: '12px' }}>
-                No eligible friends found. All your friends may already be in this squad, or you can search global players.
+                No friends left to invite. They may already be in this squad or invited. You can also search all players.
               </div>
             ) : (
               <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -273,7 +273,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
               <div style={{ flex: 1, position: 'relative' }}>
                 <input
                   type="text"
-                  placeholder="Search player username or gamer tag..."
+                  placeholder="Search by username..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{
@@ -351,7 +351,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
         {/* ROLE SELECTION */}
         <div style={{ marginBottom: '24px' }}>
           <label style={{ display: 'block', fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', marginBottom: '8px' }}>
-            ASSIGN TACTICAL ROLE IN SQUAD
+            Role in the squad
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
             {TACTICAL_ROLES.map((role) => {
@@ -409,7 +409,7 @@ export default function InviteTeammateModal({ isOpen, onClose, squad, onMemberIn
             ) : (
               <>
                 <UserPlus size={14} />
-                <span>Confirm & Invite</span>
+                <span>Send invitation</span>
               </>
             )}
           </button>

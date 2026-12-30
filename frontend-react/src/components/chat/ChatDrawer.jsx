@@ -297,14 +297,13 @@ function ChatDrawer({ activeChatTarget, onCloseTarget }) {
       {!isOpen && (
         <button
           type="button"
+          className="chatButton"
           onClick={() => {
             setIsOpen(true);
             setUnreadCount(0);
           }}
           style={{
             position: 'fixed',
-            bottom: '24px',
-            right: '24px',
             width: '50px',
             height: '50px',
             borderRadius: '16px',
@@ -319,7 +318,8 @@ function ChatDrawer({ activeChatTarget, onCloseTarget }) {
             zIndex: 999,
             transition: 'all var(--transition-fast)',
           }}
-          title="Open SquadSync Tactical Chat"
+          title="Open chat"
+          aria-label="Open chat"
         >
           <MessageSquare size={22} color="#ffffff" />
           {unreadCount > 0 && (
@@ -347,11 +347,9 @@ function ChatDrawer({ activeChatTarget, onCloseTarget }) {
       {/* CHAT DOCK (WHEN OPEN) */}
       {isOpen && (
         <div
-          className="glassCard"
+          className="glassCard chatDock"
           style={{
             position: 'fixed',
-            bottom: '24px',
-            right: '24px',
             width: '390px',
             maxWidth: 'calc(100vw - 32px)',
             height: '530px',
@@ -400,21 +398,21 @@ function ChatDrawer({ activeChatTarget, onCloseTarget }) {
               </div>
               <div style={{ textAlign: 'left' }}>
                 <strong style={{ color: '#ffffff', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px', fontFamily: "'Space Grotesk', sans-serif" }}>
-                  {activeTarget?.name || 'Tactical Chat'}
+                  {activeTarget?.name || 'Chat'}
                   <span
                     style={{
                       width: '7px',
                       height: '7px',
                       borderRadius: '50%',
-                      background: connectionStatus === 'connected' ? '#10b981' : 'var(--cyan)',
-                      boxShadow: connectionStatus === 'connected' ? '0 0 8px rgba(16, 185, 129, 0.8)' : 'none',
+                      background: activeTarget?.isOnline ? '#10b981' : '#64748b',
+                      boxShadow: activeTarget?.isOnline ? '0 0 8px rgba(16, 185, 129, 0.8)' : 'none',
                       display: 'inline-block',
                     }}
                     title={`WebSocket: ${connectionStatus}`}
                   />
                 </strong>
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-geistmono)' }}>
-                  {activeTarget?.type === 'team' ? 'Squad Channel' : `Role: ${activeTarget?.role || 'Teammate'}`}
+                  {activeTarget?.type === 'team' ? 'Squad chat' : activeTarget?.role || 'Direct messages'}
                 </span>
               </div>
             </div>
@@ -424,7 +422,8 @@ function ChatDrawer({ activeChatTarget, onCloseTarget }) {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 style={{ background: 'transparent', border: 'none', color: 'var(--text2)', cursor: 'pointer', padding: '4px' }}
-                title="Minimize Chat"
+                title="Close chat"
+                aria-label="Close chat"
               >
                 <Minimize2 size={16} />
               </button>
@@ -593,10 +592,7 @@ function ChatDrawer({ activeChatTarget, onCloseTarget }) {
             {messages.length === 0 ? (
               <div style={{ margin: 'auto', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
                 <MessageSquare size={32} color="var(--cyan)" style={{ margin: '0 auto 8px', opacity: 0.5 }} />
-                <p style={{ margin: '0 0 4px 0', color: 'var(--text2)' }}>Start coordination with {activeTarget?.name || 'this channel'}.</p>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-geistmono)' }}>
-                  Sub-second WebSocket telemetry active.
-                </span>
+                <p style={{ margin: '0 0 4px 0', color: 'var(--text2)' }}>{activeTarget ? `No messages with ${activeTarget.name} yet. Say hello!` : 'Choose a friend or squad to start chatting.'}</p>
               </div>
             ) : (
               messages.map((m) => {

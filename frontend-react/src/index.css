@@ -90,6 +90,15 @@
   padding: 0;
 }
 
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
@@ -208,9 +217,8 @@ section {
    CARD SURFACES (UNIFIED FROSTED GLASSMORPHISM)
 ==================================================== */
 .glassCard {
+  /* No backdrop-filter here: it would trap and clip pop-ups opened from inside a card */
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border);
   border-radius: var(--radius-cards);
   box-shadow: var(--shadow-glass);
@@ -254,22 +262,6 @@ section {
   box-shadow: 0 4px 20px rgba(34, 211, 238, 0.35);
   position: relative;
   overflow: hidden;
-}
-
-.primaryBtn::before {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-  transform: rotate(45deg) translateY(-100%);
-  transition: transform 0.6s ease;
-}
-
-.primaryBtn:hover:not(:disabled)::before {
-  transform: rotate(45deg) translateY(100%);
 }
 
 .primaryBtn:hover:not(:disabled) {
@@ -380,7 +372,8 @@ section {
 /* ====================================================
    FORM INPUTS (RECESSED WELLS WITH CYAN GLOW)
 ==================================================== */
-.inputGroup {
+.inputGroup,
+.formGroup {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -388,7 +381,8 @@ section {
   text-align: left;
 }
 
-.inputGroup label {
+.inputGroup label,
+.formGroup label {
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -398,6 +392,10 @@ section {
 }
 
 .surveyInput,
+.inputField,
+.formGroup input,
+.formGroup select,
+.formGroup textarea,
 .inputGroup input,
 .inputGroup select,
 .inputGroup textarea {
@@ -413,6 +411,10 @@ section {
 }
 
 .surveyInput:focus,
+.inputField:focus,
+.formGroup input:focus,
+.formGroup select:focus,
+.formGroup textarea:focus,
 .inputGroup input:focus,
 .inputGroup select:focus,
 .inputGroup textarea:focus {
@@ -420,7 +422,7 @@ section {
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
 }
 
-.inputGroup select option {
+select option {
   background: #0d1321;
   color: #ffffff;
 }
@@ -697,63 +699,6 @@ section {
   background: rgba(34, 211, 238, 0.14);
   border-color: #22d3ee;
   box-shadow: 0 0 20px rgba(34, 211, 238, 0.28);
-}
-
-.actionChoiceGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-top: 24px;
-}
-
-@media (max-width: 768px) {
-  .actionChoiceGrid { grid-template-columns: 1fr; }
-}
-
-.actionCard {
-  padding: 30px 26px;
-  border-radius: var(--radius-cards);
-  background: rgba(13, 19, 33, 0.75);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-glass);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  text-align: left;
-}
-
-.actionCard:hover {
-  border-color: #22d3ee;
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(34, 211, 238, 0.2);
-}
-
-.actionIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: rgba(34, 211, 238, 0.12);
-  border: 1px solid rgba(34, 211, 238, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #22d3ee;
-}
-
-.actionCard h3 {
-  font-size: 20px;
-  font-weight: 600;
-  color: #ffffff;
-  margin: 0;
-}
-
-.actionCard p {
-  font-size: 14px;
-  color: var(--text2);
-  line-height: 1.6;
-  margin: 0;
 }
 
 /* ====================================================
@@ -1137,32 +1082,6 @@ section {
   align-items: flex-start;
 }
 
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  border-radius: var(--radius-full);
-  background: rgba(34, 211, 238, 0.12);
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  margin-bottom: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  color: #22d3ee;
-  text-transform: uppercase;
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
-  font-family: var(--font-body);
-}
-
-.tag svg {
-  width: 14px;
-  height: 14px;
-  stroke: #22d3ee;
-  fill: none;
-  stroke-width: 2;
-}
-
 .hero h1 {
   font-family: var(--font-heading);
   font-size: clamp(38px, 4.3vw, 64px);
@@ -1198,35 +1117,6 @@ section {
   flex-wrap: wrap;
 }
 
-.heroPillarsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  width: 100%;
-  max-width: 680px;
-  margin-top: 10px;
-}
-
-@media (max-width: 768px) {
-  .heroPillarsGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.heroPillarCard {
-  padding: 16px;
-  border-radius: 16px;
-  background: rgba(13, 19, 33, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.heroPillarCard:hover {
-  transform: translateY(-3px);
-  border-color: rgba(34, 211, 238, 0.35);
-}
-
 /* HERO RIGHT - BALANCED ELEVATION */
 .heroRight {
   display: flex;
@@ -1240,10 +1130,12 @@ section {
 
 .controllerFloat {
   position: absolute;
-  top: -70px;
-  right: 15px;
-  width: 360px;
-  max-width: 85%;
+  top: -40px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 300px;
+  max-width: 80%;
   animation: controllerFloatAnim 6s ease-in-out infinite;
   filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 45px rgba(34, 211, 238, 0.4));
   z-index: 10;
@@ -1270,7 +1162,7 @@ section {
   padding: 28px 30px;
   position: relative;
   z-index: 2;
-  margin-top: 140px;
+  margin-top: 190px;
   border: 1px solid rgba(255, 255, 255, 0.15);
   background: rgba(10, 14, 26, 0.88);
   backdrop-filter: blur(30px);
@@ -1304,107 +1196,13 @@ section {
   }
 }
 
-.liveHeader {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.liveDot {
-  width: 10px;
-  height: 10px;
-  background: #10b981;
-  border-radius: 50%;
-  box-shadow: 0 0 12px #10b981;
-  animation: pulseDot 2s infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-.liveHeader h4 {
-  font-family: var(--font-heading);
-  font-size: 13px;
-  letter-spacing: 2px;
-  color: #10b981;
-  font-weight: 700;
-  margin: 0;
-}
-
-.matchScore {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  margin: 22px 0;
-  text-align: center;
-}
-
-.matchScore h1 {
-  font-size: 64px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1;
-  color: #ffffff;
-  margin: 0;
-}
-
-.matchScore p {
-  font-size: 13px;
-  color: #94a3b8;
-  margin-top: 6px;
-  font-family: var(--font-body);
-}
-
-.divider {
-  width: 1px;
-  height: 64px;
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-}
-
-.progress {
-  height: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 9999px;
-  overflow: hidden;
-  margin: 22px 0;
-}
-
-.progressFill {
-  height: 100%;
-  background: linear-gradient(90deg, #22d3ee, #8b5cf6);
-  border-radius: 9999px;
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.4);
-}
-
-.matchInfo {
-  display: grid;
-  gap: 10px;
-  font-size: 14px;
-  font-family: var(--font-body);
-}
-
-.matchInfo p {
-  display: flex;
-  justify-content: space-between;
-  color: #94a3b8;
-  margin: 0;
-}
-
-.matchInfo strong {
-  color: #22d3ee;
-  font-weight: 600;
-}
-
 /* SECTION HEADINGS */
 .sectionTitle {
   font-family: var(--font-heading);
-  font-size: 46px;
+  font-size: 36px;
   font-weight: 700;
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   letter-spacing: -1px;
   color: #ffffff;
 }
@@ -1435,7 +1233,7 @@ section {
 }
 
 .game {
-  padding: 22px 34px;
+  padding: 20px 24px;
   font-size: 18px;
   font-weight: 700;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1837,26 +1635,8 @@ footer p {
     justify-content: center;
   }
 
-  .stats {
-    justify-content: center;
-  }
-
-  .heroRight {
-    margin-top: 30px;
-    min-height: 480px;
-  }
-
-  .controllerFloat {
-    width: 320px;
-    top: -50px;
-    right: 50%;
-    transform: translateX(50%);
-  }
-
-  .previewCard {
-    margin-top: 150px;
-    width: 100%;
-    max-width: 440px;
+  .heroContent {
+    align-items: center;
   }
 }
 
@@ -1875,5 +1655,259 @@ footer p {
 
   .ctaBox h2 {
     font-size: 32px;
+  }
+}
+
+/* ====================================================
+   APP SHELL: NAVIGATION, ACCOUNT MENU, PAGE LAYOUTS
+==================================================== */
+.fullWidth,
+.inputField {
+  width: 100%;
+}
+
+.inputRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.inputRow input {
+  width: 100%;
+  min-width: 0;
+}
+
+.topNavMenu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navTab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.navTab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.navTab.active {
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.bottomNav {
+  display: none;
+}
+
+.accountMenuBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 949;
+}
+
+.accountMenu {
+  position: fixed;
+  top: 80px;
+  right: max(28px, calc((100vw - 1440px) / 2));
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  z-index: 950;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #0d1321;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.notificationMenu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 360px;
+}
+
+.squadArea {
+  align-self: start;
+}
+
+.chatButton,
+.chatDock {
+  bottom: 24px;
+  right: 24px;
+}
+
+.pageTitle,
+.onboardingStep .sectionTitle {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+.onboardingStep .sectionSubtitle {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+
+.surveyLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.surveyPreview {
+  position: sticky;
+  top: 92px;
+}
+
+@media (max-width: 1080px) {
+  .topNavMenu {
+    display: none;
+  }
+
+  .bottomNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: #090d17;
+    border-top: 1px solid var(--border);
+  }
+
+  .bottomNav .navTab {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 2px;
+    font-size: 11px;
+  }
+
+  .hasBottomNav {
+    padding-bottom: 72px;
+  }
+
+  .hasBottomNav .chatButton,
+  .hasBottomNav .chatDock {
+    bottom: 84px;
+  }
+
+  .hasBottomNav .chatDock {
+    max-height: calc(100vh - 172px) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #navbar {
+    padding: 0 16px;
+  }
+
+  #navbar .primaryBtn,
+  #navbar .glassBtn {
+    padding: 9px 13px;
+    white-space: nowrap;
+  }
+
+  /* Fixed inside #navbar, so these offsets are measured from the top bar */
+  .notificationMenu {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .stepIcon {
+    display: none;
+  }
+
+  .bottomNav .navTab {
+    font-size: 10px;
+  }
+
+  .navUserName {
+    display: none;
+  }
+
+  .hero {
+    background-attachment: scroll;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .dashboardCenteredContainer {
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 24px;
+  }
+
+  .surveyLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .surveyPreview {
+    position: static;
+  }
+
+  .playersBench,
+  .squadArea {
+    padding: 18px !important;
+  }
+
+  .playerCard {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .modalContainer {
+    padding: 28px 20px;
+    width: 100%;
+  }
+
+  .modalOverlay {
+    padding: 12px;
+  }
+
+  .chatButton,
+  .chatDock {
+    right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .inputRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

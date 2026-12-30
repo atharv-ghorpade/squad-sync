@@ -92,14 +92,11 @@ function NewsHub() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
               <Newspaper size={24} color="var(--cyan)" />
               <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-                Esports Hub & Patch Notes
+                News
               </h1>
-              <span className="matchBadge">
-                LIVE TELEMETRY
-              </span>
             </div>
             <p style={{ color: 'var(--text2)', margin: 0, fontSize: '13px', maxWidth: '650px' }}>
-              Stay ahead of competitive balance updates, meta shifts, and tournament schedules across major competitive titles.
+              Patch notes, tournaments and updates for your games.
             </p>
           </div>
 
@@ -127,7 +124,7 @@ function NewsHub() {
           {/* CATEGORIES */}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text-muted)', marginRight: '4px', fontWeight: 600 }}>
-              CATEGORY:
+              Category
             </span>
             {CATEGORIES.map(cat => {
               const isSelected = selectedCategory === cat;
@@ -159,7 +156,7 @@ function NewsHub() {
           {/* GAMES */}
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text-muted)', marginRight: '4px', fontWeight: 600 }}>
-              GAME TITLE:
+              Game
             </span>
             {GAMES.map(g => {
               const isSelected = selectedGame === g;
@@ -193,7 +190,7 @@ function NewsHub() {
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px 0' }}>
           <div className="spinner" style={{ margin: '0 auto 16px' }}></div>
-          <p style={{ color: 'var(--text2)', fontSize: '14px' }}>Fetching latest competitive updates...</p>
+          <p style={{ color: 'var(--text2)', fontSize: '14px' }}>Loading news...</p>
         </div>
       ) : error ? (
         <div className="glassCard" style={{ padding: '36px', textAlign: 'center', borderColor: 'rgba(239, 68, 68, 0.3)' }}>
@@ -224,7 +221,7 @@ function NewsHub() {
       ) : (
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 350px), 1fr))',
           gap: '16px'
         }}>
           {articles.map((item) => {
@@ -262,7 +259,7 @@ function NewsHub() {
                         fontSize: '11px',
                         fontFamily: 'var(--font-geistmono)',
                         fontWeight: 600,
-                        background: catStyle.bg,
+                        background: 'rgba(6, 9, 17, 0.85)',
                         color: catStyle.color,
                         border: `1px solid ${catStyle.border}`
                       }}>

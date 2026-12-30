@@ -6,7 +6,7 @@ import { Users, Bot, UserPlus, X, Sparkles, CheckCircle2, AlertCircle, Loader2, 
 import { useAuth } from '../../context/AuthContext';
 import { triggerAppNotification } from '../../utils/audio';
 
-export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }) {
+export default function Step3AIDraft({ selectedGame, onNavigateTab, onOpenChat }) {
   const { user } = useAuth();
   const [bench, setBench] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -100,10 +100,10 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
     <div className="onboardingStep">
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <h2 className="sectionTitle" style={{ marginBottom: '8px' }}>
-          STEP 4: AI SQUAD DRAFT & MATCHMAKING
+          Draft your squad
         </h2>
         <p className="sectionSubtitle">
-          Draft verified gamers from your <strong>{selectedGame}</strong> database to analyze live neural chemistry and assemble squads.
+          Add up to four {selectedGame} players, check how well you fit, then invite them.
         </p>
       </div>
 
@@ -113,14 +113,14 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Bot size={22} color="var(--cyan)" />
-              Database Player Pool ({bench.length})
+              Players ({bench.length})
             </h3>
             <button
               type="button"
               className="glassBtn"
               onClick={loadCandidates}
               style={{ padding: '6px 12px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}
-              title="Refresh players from database"
+              title="Refresh players"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>Refresh</span>
@@ -130,7 +130,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
           {loading ? (
             <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--text2)' }}>
               <Loader2 size={26} color="var(--cyan)" className="animate-spin" style={{ margin: '0 auto 12px' }} />
-              <p style={{ margin: 0, fontSize: '13px' }}>Loading real player profiles from database...</p>
+              <p style={{ margin: 0, fontSize: '13px' }}>Loading players...</p>
             </div>
           ) : error ? (
             <div style={{ padding: '24px', textAlign: 'center', color: '#ff6b6b', background: 'rgba(255, 107, 107, 0.08)', borderRadius: '12px' }}>
@@ -238,7 +238,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
                         fontWeight: 600,
                       }}
                     >
-                      {isDrafted ? 'In Squad' : '+ Add to Squad'}
+                      {isDrafted ? 'Added' : 'Add'}
                     </button>
                   </div>
                 );
@@ -251,7 +251,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
         <div className="glassCard squadArea">
           <h3>
             <Users size={22} color="var(--cyan)" />
-            Your Active Squad Roster ({squad.length}/4 Slots)
+            Your squad ({squad.length}/4)
           </h3>
 
           <div id="teamSlots">
@@ -267,6 +267,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
                       className="removeSlotBtn"
                       onClick={() => handleRemoveSlot(index)}
                       title="Remove from squad"
+                      aria-label={`Remove ${player.name}`}
                     >
                       &times;
                     </button>
@@ -275,7 +276,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
               }
               return (
                 <div key={index} className="slot">
-                  Empty Slot
+                  Empty
                 </div>
               );
             })}
@@ -283,7 +284,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
 
           {/* SYNERGY METER */}
           <div className="synergyBox">
-            <h2>Predicted Squad Synergy</h2>
+            <h2>Squad match score</h2>
             <div className="bigScore">{synergyScore === null ? '—' : `${synergyScore}%`}</div>
 
             <div className="progressLarge">
@@ -300,23 +301,18 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
             </div>
 
             <div className="recommendation">
-              <strong>AI Recommendation</strong>
+              <strong>Tip</strong>
               <p>{recommendation}</p>
             </div>
 
             <button
               type="button"
               className="primaryBtn largeBtn fullWidth"
-              onClick={() => {
-                if (squad.length === 0) {
-                  alert('Please draft at least one player into your roster before sending join requests!');
-                  return;
-                }
-                setIsConfirmModalOpen(true);
-              }}
+              disabled={squad.length === 0}
+              onClick={() => setIsConfirmModalOpen(true)}
               style={{ marginTop: '22px' }}
             >
-              Send Join Request to All Selected Players
+              Invite these players
             </button>
 
             {broadcastFeedback && (
@@ -365,7 +361,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
                       onClick={() => onNavigateTab('squads')}
                       style={{ padding: '6px 14px', fontSize: '12px' }}
                     >
-                      View in My Squads →
+                      View my squads
                     </button>
                   )}
                   {onOpenChat && (
@@ -382,7 +378,7 @@ export default function Step4AIDraft({ selectedGame, onNavigateTab, onOpenChat }
                       }
                       style={{ padding: '6px 14px', fontSize: '12px', color: '#22d3ee' }}
                     >
-                      Open Squad Tactical Chat 💬
+                      Open squad chat
                     </button>
                   )}
                 </div>

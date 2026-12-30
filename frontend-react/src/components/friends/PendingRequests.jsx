@@ -28,7 +28,7 @@ export default function PendingRequests({ requests, onRequestHandled }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#ffffff', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', fontFamily: "'Space Grotesk', sans-serif" }}>
           <Bell size={15} color="var(--cyan)" />
-          Pending Invitations
+          Friend requests
         </h3>
         <span
           className="matchBadge"
@@ -44,7 +44,7 @@ export default function PendingRequests({ requests, onRequestHandled }) {
 
       {requests.length === 0 ? (
         <p style={{ color: 'var(--text2)', fontSize: '12px', margin: 0, textAlign: 'center', padding: '16px 0', fontFamily: 'var(--font-geistmono)' }}>
-          No pending friend invitations.
+          No friend requests right now.
         </p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -82,11 +82,11 @@ export default function PendingRequests({ requests, onRequestHandled }) {
                       flexShrink: 0,
                     }}
                   >
-                    {(req.sender_gamer_tag || req.sender_username || 'G').substring(0, 2).toUpperCase()}
+                    {(req.gamer_tag || req.username || 'G').substring(0, 2).toUpperCase()}
                   </div>
                   <div>
                     <h5 style={{ color: '#ffffff', margin: '0 0 2px 0', fontSize: '13px', fontWeight: 600, fontFamily: "'Space Grotesk', sans-serif" }}>
-                      {req.sender_gamer_tag || req.sender_username}
+                      {req.gamer_tag || req.username}
                     </h5>
                     {req.primary_role && (
                       <span style={{
@@ -110,7 +110,8 @@ export default function PendingRequests({ requests, onRequestHandled }) {
                     className="glassBtn"
                     onClick={() => handleAction(req.friendship_id, 'ACCEPT')}
                     disabled={isProcessing}
-                    title="Accept Friend Request"
+                    title="Accept"
+                    aria-label={`Accept ${req.gamer_tag || req.username}`}
                     style={{
                       padding: '5px 10px',
                       fontSize: '11px',
@@ -130,7 +131,8 @@ export default function PendingRequests({ requests, onRequestHandled }) {
                     className="glassBtn"
                     onClick={() => handleAction(req.friendship_id, 'REJECT')}
                     disabled={isProcessing}
-                    title="Decline Friend Request"
+                    title="Decline"
+                    aria-label={`Decline ${req.gamer_tag || req.username}`}
                     style={{
                       padding: '5px 10px',
                       fontSize: '11px',

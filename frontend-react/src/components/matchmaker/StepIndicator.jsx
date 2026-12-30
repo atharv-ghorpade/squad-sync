@@ -1,11 +1,10 @@
 import React from 'react';
-import { Check, Dna, Gamepad2, Users, Bot } from 'lucide-react';
+import { Check, Dna, Gamepad2, Users } from 'lucide-react';
 
 const steps = [
   { id: 1, label: 'Gamer DNA™', icon: Dna },
-  { id: 2, label: 'Select Game', icon: Gamepad2 },
-  { id: 3, label: 'Squad Mode', icon: Users },
-  { id: 4, label: 'AI Matchmaking', icon: Bot },
+  { id: 2, label: 'Game', icon: Gamepad2 },
+  { id: 3, label: 'Draft', icon: Users },
 ];
 
 export default function StepIndicator({ currentStep, setStep, isDnaSaved }) {
@@ -16,11 +15,10 @@ export default function StepIndicator({ currentStep, setStep, isDnaSaved }) {
       justifyContent: 'center',
       gap: '6px',
       background: 'var(--color-ink)',
-      border: '1px solid #232528',
+      border: '1px solid var(--border)',
       borderRadius: 'var(--radius-buttons)',
       padding: '4px',
-      boxShadow: 'var(--shadow-key)',
-      marginBottom: '24px',
+      marginBottom: '32px',
       flexWrap: 'wrap'
     }}>
       {steps.map((step) => {
@@ -38,13 +36,13 @@ export default function StepIndicator({ currentStep, setStep, isDnaSaved }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              padding: '6px 14px',
-              borderRadius: '6px',
-              border: isActive ? '1px solid #454647' : '1px solid transparent',
-              background: isActive ? 'var(--color-graphite)' : 'transparent',
+              padding: '8px 14px',
+              borderRadius: '8px',
+              border: '1px solid transparent',
+              background: isActive ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
               color: isActive ? '#ffffff' : isCompleted ? 'var(--color-ash)' : 'var(--color-smoke)',
               cursor: 'pointer',
-              fontSize: '12px',
+              fontSize: '14px',
               fontWeight: 500,
               fontFamily: 'var(--font-inter)',
               transition: 'all 0.15s ease'
@@ -70,8 +68,8 @@ export default function StepIndicator({ currentStep, setStep, isDnaSaved }) {
                 {step.id}
               </span>
             )}
-            <Icon size={14} style={{ opacity: isActive || isCompleted ? 1 : 0.6 }} />
-            <span>{step.id === 1 && isDnaSaved ? 'Gamer DNA™ Saved' : step.label}</span>
+            <Icon className="stepIcon" size={14} style={{ opacity: isActive || isCompleted ? 1 : 0.6 }} />
+            <span>{step.label}</span>
           </button>
         );
       })}

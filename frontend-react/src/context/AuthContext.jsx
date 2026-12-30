@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authApi } from '../api/authApi';
+import { profileApi } from '../api/profileApi';
 import { saveTokens, clearSession } from '../api/client';
 import { playMissionPassedSound } from '../utils/audio';
 
@@ -121,7 +122,19 @@ export function AuthProvider({ children }) {
     });
 
     // 2. Auto-login on successful registration
-    return login(userData.email, userData.password);
+    const res = await login(userData.email, userData.password);
+
+    // 3. The matchmaker only lists players who have a game in their profile
+    try {
+      await profileApi.createProfile({
+        display_name: userData.display_name,
+        preferred_games: [userData.preferred_game],
+      });
+    } catch (err) {
+      // The account already exists, so do not fail sign-up; the user can still edit the profile
+      console.warn('Could not save the profile:', err);
+    }
+    return res;
   };
 
   const logout = async () => {

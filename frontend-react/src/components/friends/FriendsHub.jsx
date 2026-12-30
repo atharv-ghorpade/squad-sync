@@ -64,15 +64,12 @@ export default function FriendsHub({ onOpenChat }) {
       {/* HEADER */}
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-            Gamer Network & Social Hub
+          <h2 className="pageTitle">
+            Friends
           </h2>
-          <span className="matchBadge">
-            COMMUNITY PROTOCOL
-          </span>
         </div>
         <p style={{ color: 'var(--text2)', fontSize: '13px', margin: 0 }}>
-          Discover competitive teammates, manage incoming invitations, and coordinate ranked lobbies.
+          Find players, answer friend requests and start a chat.
         </p>
       </div>
 
@@ -102,7 +99,7 @@ export default function FriendsHub({ onOpenChat }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', marginTop: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#ffffff', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', fontFamily: "'Space Grotesk', sans-serif" }}>
                 <Users size={16} color="var(--cyan)" />
-                Confirmed Friends ({friends.length})
+                Your friends ({friends.length})
               </h3>
 
               <button
@@ -132,13 +129,13 @@ export default function FriendsHub({ onOpenChat }) {
                 }}
               >
                 <Users size={32} color="var(--text2)" style={{ margin: '0 auto 12px' }} />
-                <h4 style={{ color: '#ffffff', fontSize: '15px', fontWeight: 600, margin: '0 0 4px 0', fontFamily: "'Space Grotesk', sans-serif" }}>No Confirmed Friends Yet</h4>
+                <h4 style={{ color: '#ffffff', fontSize: '15px', fontWeight: 600, margin: '0 0 4px 0', fontFamily: "'Space Grotesk', sans-serif" }}>No friends yet</h4>
                 <p style={{ color: 'var(--text2)', fontSize: '13px', maxWidth: '400px', margin: '0 auto' }}>
-                  Use the player search bar above to discover competitive gamers and expand your tactical network.
+                  Search for a username above to send your first friend request.
                 </p>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '12px' }}>
                 {friends.map((friend) => (
                   <FriendCard
                     key={friend.friendship_id || friend.user_id}

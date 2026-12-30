@@ -15,17 +15,17 @@ import {
 } from 'lucide-react';
 import ShareGamerDnaModal from './ShareGamerDnaModal';
 
-export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loading }) {
+export default function GamerDnaCardView({ dnaCard, user, profile, onRetakeSurvey, loading }) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   if (loading) {
     return (
       <div className="glassCard" style={{ padding: '36px', textAlign: 'center' }}>
         <Dna size={36} className="spinner" color="#22d3ee" style={{ margin: '0 auto 16px' }} />
         <h3 style={{ color: '#ffffff', fontSize: '18px', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-          Decoding Gamer DNA™...
+          Loading your Gamer DNA™...
         </h3>
         <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '6px' }}>
-          Synthesizing behavioral metrics, leadership index, and tactical synergies.
+          This only takes a moment.
         </p>
       </div>
     );
@@ -53,10 +53,10 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
           <Dna size={28} />
         </div>
         <h3 style={{ color: '#ffffff', fontSize: '18px', fontWeight: 600, margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-          No Gamer DNA™ Profile Generated Yet
+          You have no Gamer DNA™ yet
         </h3>
         <p style={{ color: '#94a3b8', fontSize: '14px', maxWidth: '440px', margin: '8px auto 20px' }}>
-          Complete the 10-point behavioral questionnaire to classify your tactical role, analyze aggression and communication metrics, and unlock AI squad matchmaking.
+          Answer five quick questions to see your play style and get better teammate matches.
         </p>
         <button
           type="button"
@@ -65,7 +65,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
           style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 24px' }}
         >
           <Dna size={16} />
-          <span>Launch Gamer DNA™ Survey</span>
+          <span>Take the survey</span>
         </button>
       </div>
     );
@@ -73,12 +73,12 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
 
   // Trait bars config
   const traits = [
-    { label: 'Leadership & Shotcalling', value: dnaCard.leadership_score ?? 75, icon: Award, color: '#f59e0b' },
-    { label: 'Strategy & Tactical Sense', value: dnaCard.strategy_score ?? 80, icon: Target, color: '#22d3ee' },
-    { label: 'Teamwork & Tilt Resistance', value: dnaCard.teamwork_score ?? 75, icon: Shield, color: '#10b981' },
-    { label: 'Aggression & Entry Fragging', value: dnaCard.aggression_score ?? 65, icon: Flame, color: '#f43f5e' },
-    { label: 'Vocal Communication Style', value: dnaCard.communication_score ?? 80, icon: MessageSquare, color: '#8b5cf6' },
-    { label: 'Tactical Confidence', value: dnaCard.confidence_score ?? 70, icon: Zap, color: '#38bdf8' }
+    { label: 'Leadership', value: dnaCard.leadership_score ?? 75, icon: Award, color: '#f59e0b' },
+    { label: 'Strategy', value: dnaCard.strategy_score ?? 80, icon: Target, color: '#22d3ee' },
+    { label: 'Teamwork', value: dnaCard.teamwork_score ?? 75, icon: Shield, color: '#10b981' },
+    { label: 'Aggression', value: dnaCard.aggression_score ?? 65, icon: Flame, color: '#f43f5e' },
+    { label: 'Communication', value: dnaCard.communication_score ?? 80, icon: MessageSquare, color: '#8b5cf6' },
+    { label: 'Confidence', value: dnaCard.confidence_score ?? 70, icon: Zap, color: '#38bdf8' }
   ];
 
   return (
@@ -122,9 +122,8 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
               letterSpacing: '0.8px'
             }}>
               <Dna size={12} />
-              Verified Gamer DNA™
+              Gamer DNA™
             </span>
-            <span style={{ color: '#64748b', fontSize: '12px' }}>• Neural Fingerprint</span>
           </div>
 
           <h3 style={{
@@ -135,7 +134,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
             fontFamily: "'Space Grotesk', sans-serif",
             letterSpacing: '-0.3px'
           }}>
-            {dnaCard.personality || 'The Tactical Operator'}
+            {dnaCard.personality || 'Your play style'}
           </h3>
 
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -180,14 +179,14 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
               fontSize: '12px',
               background: 'linear-gradient(135deg, #22d3ee, #8b5cf6)',
               border: 'none',
-              color: '#060911',
+              color: '#ffffff',
               fontWeight: 700,
               boxShadow: '0 0 16px rgba(34, 211, 238, 0.35)',
               cursor: 'pointer'
             }}
           >
             <Share2 size={13} />
-            <span>Export & Share Card</span>
+            <span>Share</span>
           </button>
 
           {onRetakeSurvey && (
@@ -205,7 +204,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
               }}
             >
               <RotateCcw size={13} />
-              <span>Recalibrate DNA</span>
+              <span>Retake survey</span>
             </button>
           )}
         </div>
@@ -231,10 +230,10 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
           gap: '6px'
         }}>
           <Compass size={14} color="#22d3ee" />
-          Behavioral Dimension Scores
+          Your scores
         </h4>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px 24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '14px 24px' }}>
           {traits.map((trait) => {
             const Icon = trait.icon;
             return (
@@ -282,7 +281,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <Target size={15} color="#22d3ee" />
             <strong style={{ fontSize: '13px', color: '#22d3ee', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              AI Tactical Recommendation
+              How to play to your strengths
             </strong>
           </div>
           <p style={{ color: '#e2e8f0', fontSize: '13px', margin: 0, lineHeight: 1.55 }}>
@@ -292,7 +291,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
       )}
 
       {/* STRENGTHS & TACTICAL WATCHOUTS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px' }}>
         {/* STRENGTHS */}
         {dnaCard.strengths?.length > 0 && (
           <div style={{
@@ -311,7 +310,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
               alignItems: 'center',
               gap: '6px'
             }}>
-              <CheckCircle2 size={14} /> Competitive Strengths
+              <CheckCircle2 size={14} /> Strengths
             </h5>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {dnaCard.strengths.map((str, idx) => (
@@ -342,7 +341,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
               alignItems: 'center',
               gap: '6px'
             }}>
-              <AlertTriangle size={14} /> Tactical Focus Areas
+              <AlertTriangle size={14} /> To work on
             </h5>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {dnaCard.weaknesses.map((weak, idx) => (
@@ -361,6 +360,7 @@ export default function GamerDnaCardView({ dnaCard, user, onRetakeSurvey, loadin
         <ShareGamerDnaModal
           dnaCard={dnaCard}
           user={user}
+          profile={profile}
           onClose={() => setIsShareModalOpen(false)}
         />
       )}

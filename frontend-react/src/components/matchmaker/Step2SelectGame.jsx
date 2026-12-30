@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { playSquadSelectSound } from '../../utils/audio';
 
 const GAMES = [
   { id: 'VALORANT', name: 'VALORANT', logo: '/assets/game-logo/VALO.png', tag: 'Tactical 5v5 FPS' },
@@ -14,10 +15,10 @@ export default function Step2SelectGame({ selectedGame, onSelectGame, onContinue
     <div className="onboardingStep">
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <h2 className="sectionTitle" style={{ marginBottom: '8px' }}>
-          STEP 2: CHOOSE YOUR PRIMARY GAME
+          Choose your game
         </h2>
         <p className="sectionSubtitle">
-          Select the competitive title you want AI matchmaking and squad drafting for.
+          We will show you players of this game.
         </p>
       </div>
 
@@ -25,12 +26,14 @@ export default function Step2SelectGame({ selectedGame, onSelectGame, onContinue
         {GAMES.map((game) => {
           const isSelected = selectedGame === game.id;
           return (
-            <div
+            <button
               key={game.id}
+              type="button"
+              aria-pressed={isSelected}
               className={`gameCardSelect ${isSelected ? 'selected' : ''}`}
               onClick={() => onSelectGame(game.id)}
             >
-              <img src={game.logo} alt={game.name} />
+              <img src={game.logo} alt="" />
               <h3>{game.name}</h3>
               <span style={{
                 color: isSelected ? 'var(--cyan)' : 'var(--text-muted)',
@@ -53,7 +56,7 @@ export default function Step2SelectGame({ selectedGame, onSelectGame, onContinue
                   <CheckCircle2 size={14} /> Selected
                 </div>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -62,10 +65,13 @@ export default function Step2SelectGame({ selectedGame, onSelectGame, onContinue
         <button
           type="button"
           className="primaryBtn largeBtn"
-          onClick={onContinue}
+          onClick={() => {
+            playSquadSelectSound();
+            onContinue();
+          }}
           style={{ padding: '14px 36px', fontSize: '15px' }}
         >
-          Confirm {selectedGame} & Proceed <ArrowRight size={18} />
+          Continue with {selectedGame} <ArrowRight size={18} />
         </button>
       </div>
     </div>

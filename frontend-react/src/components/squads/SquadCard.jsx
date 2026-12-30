@@ -131,9 +131,9 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
             {squad.name}
           </h3>
 
-          <p style={{ color: 'var(--text2)', fontSize: '13px', margin: 0, lineHeight: 1.4 }}>
-            {squad.description || 'Competitive squad roster formed via SquadSync.'}
-          </p>
+          {squad.description && (
+            <p style={{ color: 'var(--text2)', fontSize: '14px', margin: 0, lineHeight: 1.4 }}>{squad.description}</p>
+          )}
         </div>
 
         {/* HEADER ACTIONS: CHANNEL & DISBAND/LEAVE */}
@@ -158,7 +158,7 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
               }}
             >
               <MessageSquare size={13} color="var(--cyan)" />
-              <span>Squad Channel</span>
+              <span>Squad chat</span>
             </button>
           )}
 
@@ -180,7 +180,7 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
               }}
             >
               {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-              <span>Disband Squad</span>
+              <span>Disband</span>
             </button>
           ) : (
             <button
@@ -200,7 +200,7 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
               }}
             >
               {isLeaving ? <Loader2 size={13} className="animate-spin" /> : <LogOut size={13} />}
-              <span>Leave Squad</span>
+              <span>Leave</span>
             </button>
           )}
         </div>
@@ -211,11 +211,11 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', fontWeight: 500 }}>
-              ACTIVE ROSTER ({members.length}/{maxMembers})
+              Members ({members.length}/{maxMembers})
             </span>
             {isOwner && (
               <span style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: '#facc15', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Crown size={12} /> SQUAD LEADER
+                <Crown size={12} /> You lead this squad
               </span>
             )}
           </div>
@@ -237,7 +237,7 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
               }}
             >
               <UserPlus size={12} />
-              <span>Invite Player</span>
+              <span>Invite player</span>
             </button>
           )}
         </div>
@@ -245,7 +245,7 @@ export default function SquadCard({ squad, onSquadUpdated, onSquadDeleted, onOpe
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {members.length === 0 ? (
             <div style={{ padding: '14px', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', textAlign: 'center', color: 'var(--text2)', fontSize: '12px', fontFamily: 'var(--font-geistmono)' }}>
-              No members in this roster yet.
+              No members yet.
             </div>
           ) : (
             members.map((member) => {

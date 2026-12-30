@@ -64,10 +64,10 @@ export default function CreateSquadModal({ isOpen, onClose, onSquadCreated }) {
         <div style={{ textAlign: 'left', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <Shield size={20} color="var(--cyan)" />
-            <h2 style={{ fontSize: '20px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>Create Competitive Squad</h2>
+            <h2 style={{ fontSize: '20px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>Create a squad</h2>
           </div>
           <p style={{ color: 'var(--text2)', fontSize: '13px', margin: 0 }}>
-            Establish a persistent roster with role assignments and synergy tracking.
+            Give it a name and a game. You can invite players afterwards.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export default function CreateSquadModal({ isOpen, onClose, onSquadCreated }) {
         <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
           <div style={{ marginBottom: '16px' }}>
             <label htmlFor="squadName" style={{ display: 'block', fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', marginBottom: '6px' }}>
-              SQUAD NAME
+              Squad name
             </label>
             <input
               id="squadName"
@@ -114,7 +114,7 @@ export default function CreateSquadModal({ isOpen, onClose, onSquadCreated }) {
 
           <div style={{ marginBottom: '16px' }}>
             <label htmlFor="squadGame" style={{ display: 'block', fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', marginBottom: '6px' }}>
-              TARGET COMPETITIVE TITLE
+              Game
             </label>
             <select
               id="squadGame"
@@ -142,14 +142,14 @@ export default function CreateSquadModal({ isOpen, onClose, onSquadCreated }) {
 
           <div style={{ marginBottom: '16px' }}>
             <label htmlFor="squadDesc" style={{ display: 'block', fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', marginBottom: '6px' }}>
-              SQUAD MISSION & PLAYSTYLE (OPTIONAL)
+              Description (optional)
             </label>
             <textarea
               id="squadDesc"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your schedule, competitive goals, and team playstyle..."
+              placeholder="When you play, your goals, your play style..."
               style={{
                 width: '100%',
                 boxSizing: 'border-box',

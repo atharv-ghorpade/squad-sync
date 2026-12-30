@@ -228,10 +228,10 @@ export default function EditProfileModal({ isOpen, onClose, currentProfile, onPr
           </div>
           <div>
             <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-              Edit Gamer Identity
+              Edit profile
             </h2>
             <p style={{ color: '#94a3b8', fontSize: '13px', margin: '2px 0 0 0' }}>
-              Update your competitive preferences, roles, and gaming availability.
+              This helps us find teammates who fit you.
             </p>
           </div>
         </div>
@@ -388,7 +388,7 @@ export default function EditProfileModal({ isOpen, onClose, currentProfile, onPr
               className="inputField"
               value={formData.bio}
               onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-              placeholder="Tell squads about your communication style, favorite agent/hero, and competitive goals..."
+              placeholder="Your play style, favourite characters, goals..."
               rows={3}
               maxLength={1000}
               style={{ width: '100%', resize: 'vertical' }}

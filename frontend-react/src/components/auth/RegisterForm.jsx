@@ -6,10 +6,8 @@ import { playLoginErrorSound } from '../../utils/audio';
 export default function RegisterForm() {
   const { register, setAuthModalMode } = useAuth();
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
     gamerTag: '',
-    preferredGame: 'VALORANT',
+    preferredGame: 'Valorant',
     email: '',
     password: '',
   });
@@ -71,10 +69,9 @@ export default function RegisterForm() {
 
       await register({
         username: cleanUsername,
+        display_name: formData.gamerTag,
         email: formData.email,
         password: formData.password,
-        first_name: formData.firstName,
-        last_name: formData.lastName,
         preferred_game: formData.preferredGame,
       });
     } catch (err) {
@@ -90,9 +87,9 @@ export default function RegisterForm() {
 
   return (
     <div style={{ textAlign: 'left' }}>
-      <h2 style={{ fontSize: '26px', marginBottom: '8px', color: '#fff', fontFamily: "'Space Grotesk', sans-serif" }}>Join Squad Sync</h2>
+      <h2 style={{ fontSize: '26px', marginBottom: '8px', color: '#fff', fontFamily: "'Space Grotesk', sans-serif" }}>Create your account</h2>
       <p style={{ color: 'var(--text2)', fontSize: '14px', marginBottom: '24px' }}>
-        Create your profile to unleash AI-powered matchmaking.
+        Find teammates who fit the way you play.
       </p>
 
       {status.message && (
@@ -116,31 +113,6 @@ export default function RegisterForm() {
       <form onSubmit={handleSubmit}>
         <div className="inputRow">
           <div className="inputGroup">
-            <label>First Name</label>
-            <input
-              type="text"
-              name="firstName"
-              required
-              placeholder="Alex"
-              value={formData.firstName}
-              onChange={handleChange}
-            />
-          </div>
-          <div className="inputGroup">
-            <label>Last Name</label>
-            <input
-              type="text"
-              name="lastName"
-              required
-              placeholder="Vance"
-              value={formData.lastName}
-              onChange={handleChange}
-            />
-          </div>
-        </div>
-
-        <div className="inputRow">
-          <div className="inputGroup">
             <label>Gamer Tag</label>
             <input
               type="text"
@@ -158,11 +130,11 @@ export default function RegisterForm() {
               value={formData.preferredGame}
               onChange={handleChange}
             >
-              <option value="VALORANT">VALORANT</option>
+              <option value="Valorant">VALORANT</option>
               <option value="Apex Legends">Apex Legends</option>
               <option value="CS2">Counter Strike 2</option>
-              <option value="Rainbow Six">Rainbow Six Siege</option>
-              <option value="COD">Call of Duty</option>
+              <option value="Rainbow Six Siege">Rainbow Six Siege</option>
+              <option value="Call of Duty">Call of Duty</option>
             </select>
           </div>
         </div>
@@ -228,7 +200,7 @@ export default function RegisterForm() {
           ) : (
             <>
               <UserPlus size={18} />
-              Create Profile
+              Create account
             </>
           )}
         </button>

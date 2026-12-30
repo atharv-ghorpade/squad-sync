@@ -1,22 +1,38 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  User, 
-  Bot, 
-  Users, 
-  Shield, 
-  Newspaper, 
-  ShieldAlert 
-} from 'lucide-react';
+import { User, Bot, Users, Shield, Newspaper, ShieldAlert } from 'lucide-react';
 import NotificationDropdown from './NotificationDropdown';
 import logoImg from '../../assets/logo.png';
 
-export default function Navbar({ activeTab, onSelectTab, isProfilePanelOpen, onToggleProfilePanel }) {
+const TABS = [
+  { id: 'matchmaker', label: 'Matchmaker', icon: Bot },
+  { id: 'squads', label: 'Squads', icon: Shield },
+  { id: 'friends', label: 'Friends', icon: Users },
+  { id: 'news', label: 'News', icon: Newspaper },
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'admin', label: 'Admin', icon: ShieldAlert, adminOnly: true },
+];
+
+export default function Navbar({ activeTab, onSelectTab, isAccountMenuOpen, onToggleAccountMenu }) {
   const { user, isAuthenticated, isAdmin, openLoginModal, openRegisterModal } = useAuth();
   const userDisplayName = user?.gamer_tag || user?.username || 'Gamer';
   const userInitials = userDisplayName.substring(0, 2).toUpperCase();
 
+  const tabs = TABS.filter((tab) => !tab.adminOnly || isAdmin).map(({ id, label, icon: Icon }) => (
+    <button
+      key={id}
+      type="button"
+      className={`navTab ${activeTab === id ? 'active' : ''}`}
+      aria-current={activeTab === id ? 'page' : undefined}
+      onClick={() => onSelectTab(id)}
+    >
+      <Icon size={17} />
+      <span>{label}</span>
+    </button>
+  ));
+
   return (
+    <>
     <nav id="navbar">
       <div className="navbarContainer">
         {/* BRAND LOGO */}
@@ -39,169 +55,7 @@ export default function Navbar({ activeTab, onSelectTab, isProfilePanelOpen, onT
           </h2>
         </div>
 
-      {/* TOP NAVIGATION MENU BAR (AUTHENTICATED) */}
-      {isAuthenticated ? (
-        <div 
-          className="topNavMenu"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            background: 'rgba(255, 255, 255, 0.03)',
-            padding: '4px',
-            borderRadius: '14px',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            overflowX: 'auto',
-            maxWidth: 'calc(100vw - 320px)',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => onSelectTab && onSelectTab('profile')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              border: activeTab === 'profile' ? '1px solid rgba(34, 211, 238, 0.4)' : '1px solid transparent',
-              background: activeTab === 'profile' ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
-              color: activeTab === 'profile' ? '#ffffff' : '#94a3b8',
-              fontSize: '13px',
-              fontWeight: activeTab === 'profile' ? 600 : 500,
-              cursor: 'pointer',
-              fontFamily: "'Space Grotesk', sans-serif",
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <User size={15} color={activeTab === 'profile' ? '#22d3ee' : '#94a3b8'} />
-            <span>Gamer Profile & DNA</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab && onSelectTab('matchmaker')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              border: activeTab === 'matchmaker' ? '1px solid rgba(34, 211, 238, 0.4)' : '1px solid transparent',
-              background: activeTab === 'matchmaker' ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
-              color: activeTab === 'matchmaker' ? '#ffffff' : '#94a3b8',
-              fontSize: '13px',
-              fontWeight: activeTab === 'matchmaker' ? 600 : 500,
-              cursor: 'pointer',
-              fontFamily: "'Space Grotesk', sans-serif",
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Bot size={15} color={activeTab === 'matchmaker' ? '#22d3ee' : '#94a3b8'} />
-            <span>AI Matchmaker</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab && onSelectTab('friends')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              border: activeTab === 'friends' ? '1px solid rgba(34, 211, 238, 0.4)' : '1px solid transparent',
-              background: activeTab === 'friends' ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
-              color: activeTab === 'friends' ? '#ffffff' : '#94a3b8',
-              fontSize: '13px',
-              fontWeight: activeTab === 'friends' ? 600 : 500,
-              cursor: 'pointer',
-              fontFamily: "'Space Grotesk', sans-serif",
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Users size={15} color={activeTab === 'friends' ? '#22d3ee' : '#94a3b8'} />
-            <span>Friends & Network</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab && onSelectTab('squads')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              border: activeTab === 'squads' ? '1px solid rgba(34, 211, 238, 0.4)' : '1px solid transparent',
-              background: activeTab === 'squads' ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
-              color: activeTab === 'squads' ? '#ffffff' : '#94a3b8',
-              fontSize: '13px',
-              fontWeight: activeTab === 'squads' ? 600 : 500,
-              cursor: 'pointer',
-              fontFamily: "'Space Grotesk', sans-serif",
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Shield size={15} color={activeTab === 'squads' ? '#22d3ee' : '#94a3b8'} />
-            <span>My Squads</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab && onSelectTab('news')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '8px 14px',
-              borderRadius: '10px',
-              border: activeTab === 'news' ? '1px solid rgba(34, 211, 238, 0.4)' : '1px solid transparent',
-              background: activeTab === 'news' ? 'rgba(34, 211, 238, 0.12)' : 'transparent',
-              color: activeTab === 'news' ? '#ffffff' : '#94a3b8',
-              fontSize: '13px',
-              fontWeight: activeTab === 'news' ? 600 : 500,
-              cursor: 'pointer',
-              fontFamily: "'Space Grotesk', sans-serif",
-              transition: 'all 0.15s ease',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Newspaper size={15} color={activeTab === 'news' ? '#22d3ee' : '#94a3b8'} />
-            <span>Esports & News</span>
-          </button>
-
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => onSelectTab && onSelectTab('admin')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '8px 14px',
-                borderRadius: '10px',
-                border: activeTab === 'admin' ? '1px solid rgba(255, 99, 99, 0.5)' : '1px solid transparent',
-                background: activeTab === 'admin' ? 'rgba(255, 99, 99, 0.15)' : 'transparent',
-                color: activeTab === 'admin' ? '#ff6363' : '#ff8585',
-                fontSize: '13px',
-                fontWeight: activeTab === 'admin' ? 600 : 500,
-                cursor: 'pointer',
-                fontFamily: "'Space Grotesk', sans-serif",
-                transition: 'all 0.15s ease',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <ShieldAlert size={15} color="#ff6363" />
-              <span>Admin Hub</span>
-            </button>
-          )}
-        </div>
-      ) : null}
+      {isAuthenticated && <div className="topNavMenu">{tabs}</div>}
 
       {/* RIGHT ACTION BUTTONS */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -213,15 +67,16 @@ export default function Navbar({ activeTab, onSelectTab, isProfilePanelOpen, onT
             {/* Profile Side Panel Toggle Button */}
             <button
               type="button"
-              onClick={onToggleProfilePanel}
+              onClick={onToggleAccountMenu}
+              aria-expanded={isAccountMenuOpen}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
                 padding: '6px 12px',
                 borderRadius: '12px',
-                background: isProfilePanelOpen ? 'rgba(34, 211, 238, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                border: `1px solid ${isProfilePanelOpen ? 'rgba(34, 211, 238, 0.4)' : 'rgba(255, 255, 255, 0.1)'}`,
+                background: isAccountMenuOpen ? 'rgba(34, 211, 238, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                border: `1px solid ${isAccountMenuOpen ? 'rgba(34, 211, 238, 0.4)' : 'rgba(255, 255, 255, 0.1)'}`,
                 color: '#ffffff',
                 cursor: 'pointer',
                 fontFamily: "'Space Grotesk', sans-serif",
@@ -229,7 +84,7 @@ export default function Navbar({ activeTab, onSelectTab, isProfilePanelOpen, onT
                 fontWeight: 600,
                 transition: 'all 0.2s ease',
               }}
-              title="Toggle Profile Side Panel"
+              aria-label="Account menu"
             >
               <div style={{
                 width: '24px',
@@ -245,7 +100,7 @@ export default function Navbar({ activeTab, onSelectTab, isProfilePanelOpen, onT
               }}>
                 {userInitials}
               </div>
-              <span style={{ maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span className="navUserName" style={{ maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {userDisplayName}
               </span>
             </button>
@@ -273,5 +128,8 @@ export default function Navbar({ activeTab, onSelectTab, isProfilePanelOpen, onT
       </div>
     </div>
   </nav>
+    {/* Outside #navbar: its backdrop-filter would pin a fixed child to the top bar */}
+    {isAuthenticated && <nav className="bottomNav" aria-label="Main">{tabs}</nav>}
+    </>
   );
 }

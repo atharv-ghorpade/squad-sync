@@ -5,22 +5,7 @@ import GamerDnaCardView from './GamerDnaCardView';
 import EditProfileModal from './EditProfileModal';
 import GameAccountsSection from './GameAccountsSection';
 import { getAvatarSrc } from '../../api/client';
-import { 
-  User, 
-  Edit3, 
-  RefreshCw, 
-  Gamepad2, 
-  Shield, 
-  Clock, 
-  Globe, 
-  MessageSquare, 
-  Link2, 
-  CheckCircle2, 
-  ExternalLink,
-  Plus,
-  Sparkles,
-  Loader2
-} from 'lucide-react';
+import { Edit3, RefreshCw, Gamepad2, Clock } from 'lucide-react';
 
 export default function ProfileHub({ onRetakeDna }) {
   const { user } = useAuth();
@@ -40,15 +25,8 @@ export default function ProfileHub({ onRetakeDna }) {
       if (profileRes.status === 'fulfilled') {
         setProfile(profileRes.value?.data || profileRes.value);
       } else {
-        // Fallback default from user session
-        setProfile({
-          display_name: user?.gamer_tag || user?.username,
-          region: 'NA-East',
-          language: 'English',
-          preferred_games: ['Valorant'],
-          preferred_roles: ['Duelist'],
-          bio: 'Competitive gamer on SquadSync.',
-        });
+        // No profile saved yet
+        setProfile({ display_name: user?.gamer_tag || user?.username });
       }
 
       if (dnaRes.status === 'fulfilled') {
@@ -76,7 +54,7 @@ export default function ProfileHub({ onRetakeDna }) {
     fetchProfileData();
   };
 
-  const displayName = profile?.display_name || user?.gamer_tag || user?.username || 'Operator';
+  const displayName = profile?.display_name || user?.gamer_tag || user?.username || 'Gamer';
   const initials = displayName.substring(0, 2).toUpperCase();
 
   return (
@@ -131,17 +109,6 @@ export default function ProfileHub({ onRetakeDna }) {
               ) : (
                 initials
               )}
-              <div style={{
-                position: 'absolute',
-                bottom: '-2px',
-                right: '-2px',
-                width: '18px',
-                height: '18px',
-                borderRadius: '50%',
-                background: '#10b981',
-                border: '3px solid #060911',
-                boxShadow: '0 0 8px #10b981'
-              }} />
             </div>
 
             <div>
@@ -156,13 +123,6 @@ export default function ProfileHub({ onRetakeDna }) {
                 }}>
                   {displayName}
                 </h1>
-                <span className="matchBadge" style={{
-                  background: 'rgba(34, 211, 238, 0.15)',
-                  borderColor: '#22d3ee',
-                  color: '#22d3ee'
-                }}>
-                  ● Verified Gamer
-                </span>
                 {profile?.rank && (
                   <span className="matchBadge" style={{
                     background: 'rgba(139, 92, 246, 0.15)',
@@ -175,7 +135,7 @@ export default function ProfileHub({ onRetakeDna }) {
               </div>
 
               <p style={{ color: '#94a3b8', fontSize: '14px', margin: '6px 0 0 0' }}>
-                @{user?.username || 'user'} • {user?.email} • Region: <strong style={{ color: '#ffffff' }}>{profile?.region || 'Global'}</strong>
+                @{user?.username || 'user'} • {user?.email}
               </p>
 
               {profile?.bio && (
@@ -220,12 +180,13 @@ export default function ProfileHub({ onRetakeDna }) {
       </div>
 
       {/* TWO-COLUMN GRID: GAMER DNA™ VS SETUP & ACCOUNTS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '28px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '28px' }}>
         {/* LEFT COLUMN: GAMER DNA™ CARD */}
         <div>
           <GamerDnaCardView 
             dnaCard={dnaCard} 
             user={user}
+            profile={profile}
             onRetakeSurvey={onRetakeDna} 
             loading={loading} 
           />
@@ -251,9 +212,9 @@ export default function ProfileHub({ onRetakeDna }) {
                 </div>
                 <div>
                   <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-                    Competitive Gaming Specs
+                    How you play
                   </h3>
-                  <span style={{ color: '#94a3b8', fontSize: '12px' }}>Tactical roster preferences</span>
+                  <span style={{ color: '#94a3b8', fontSize: '12px' }}>Used to find teammates for you</span>
                 </div>
               </div>
 
@@ -263,7 +224,7 @@ export default function ProfileHub({ onRetakeDna }) {
                 onClick={() => setIsEditModalOpen(true)}
                 style={{ padding: '6px 12px', fontSize: '11px' }}
               >
-                Modify
+                Edit
               </button>
             </div>
 
@@ -271,7 +232,7 @@ export default function ProfileHub({ onRetakeDna }) {
               {/* PREFERRED GAMES */}
               <div>
                 <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: '#94a3b8', display: 'block', marginBottom: '8px' }}>
-                  Target Competitive Titles
+                  Games
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {profile?.preferred_games?.length > 0 ? (
@@ -285,11 +246,11 @@ export default function ProfileHub({ onRetakeDna }) {
                         fontSize: '12px',
                         fontWeight: 600
                       }}>
-                        🎮 {game}
+                        {game}
                       </span>
                     ))
                   ) : (
-                    <span style={{ color: '#64748b', fontSize: '13px' }}>No titles selected</span>
+                    <span style={{ color: '#64748b', fontSize: '13px' }}>No games added yet</span>
                   )}
                 </div>
               </div>
@@ -297,7 +258,7 @@ export default function ProfileHub({ onRetakeDna }) {
               {/* PREFERRED ROLES */}
               <div>
                 <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: '#94a3b8', display: 'block', marginBottom: '8px' }}>
-                  Preferred Combat Roles
+                  Roles
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {profile?.preferred_roles?.length > 0 ? (
@@ -311,11 +272,11 @@ export default function ProfileHub({ onRetakeDna }) {
                         fontSize: '12px',
                         fontWeight: 600
                       }}>
-                        🛡️ {role}
+                        {role}
                       </span>
                     ))
                   ) : (
-                    <span style={{ color: '#64748b', fontSize: '13px' }}>No preferred roles specified</span>
+                    <span style={{ color: '#64748b', fontSize: '13px' }}>No roles added yet</span>
                   )}
                 </div>
               </div>
@@ -323,7 +284,7 @@ export default function ProfileHub({ onRetakeDna }) {
               {/* AVAILABILITY SCHEDULE */}
               <div>
                 <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: '#94a3b8', display: 'block', marginBottom: '6px' }}>
-                  Availability & Active Hours
+                  When you play
                 </span>
                 <div style={{
                   padding: '12px 14px',
@@ -336,7 +297,7 @@ export default function ProfileHub({ onRetakeDna }) {
                 }}>
                   <Clock size={16} color="#22d3ee" />
                   <span style={{ fontSize: '13px', color: profile?.availability ? '#ffffff' : '#64748b' }}>
-                    {profile?.availability || 'Flexible schedule / not configured'}
+                    {profile?.availability || 'Not set'}
                   </span>
                 </div>
               </div>
@@ -349,8 +310,8 @@ export default function ProfileHub({ onRetakeDna }) {
                   background: 'rgba(255, 255, 255, 0.03)',
                   border: '1px solid rgba(255, 255, 255, 0.08)'
                 }}>
-                  <span style={{ fontSize: '11px', color: '#94a3b8', display: 'block' }}>Primary Language</span>
-                  <strong style={{ fontSize: '13px', color: '#ffffff' }}>{profile?.language || 'English'}</strong>
+                  <span style={{ fontSize: '11px', color: '#94a3b8', display: 'block' }}>Language</span>
+                  <strong style={{ fontSize: '13px', color: '#ffffff' }}>{profile?.language || 'Not set'}</strong>
                 </div>
 
                 <div style={{
@@ -359,8 +320,8 @@ export default function ProfileHub({ onRetakeDna }) {
                   background: 'rgba(255, 255, 255, 0.03)',
                   border: '1px solid rgba(255, 255, 255, 0.08)'
                 }}>
-                  <span style={{ fontSize: '11px', color: '#94a3b8', display: 'block' }}>Matchmaking Region</span>
-                  <strong style={{ fontSize: '13px', color: '#ffffff' }}>{profile?.region || 'NA-East'}</strong>
+                  <span style={{ fontSize: '11px', color: '#94a3b8', display: 'block' }}>Region</span>
+                  <strong style={{ fontSize: '13px', color: '#ffffff' }}>{profile?.region || 'Not set'}</strong>
                 </div>
               </div>
             </div>

@@ -3,8 +3,7 @@ import { matchmakerApi } from '../../api/matchmakerApi';
 import StepIndicator from './StepIndicator';
 import Step1GamerDNA from './Step1GamerDNA';
 import Step2SelectGame from './Step2SelectGame';
-import Step3SquadMode from './Step3SquadMode';
-import Step4AIDraft from './Step4AIDraft';
+import Step3AIDraft from './Step3AIDraft';
 
 export default function MatchmakerDashboard({ onNavigateTab, onOpenChat }) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -36,10 +35,6 @@ export default function MatchmakerDashboard({ onNavigateTab, onOpenChat }) {
     setCurrentStep(3);
   };
 
-  const handleSquadModeCreate = () => {
-    setCurrentStep(4);
-  };
-
   if (checking) return null;
 
   return (
@@ -55,7 +50,6 @@ export default function MatchmakerDashboard({ onNavigateTab, onOpenChat }) {
       {currentStep === 1 && (
         <Step1GamerDNA
           onComplete={handleDnaComplete}
-          initialProfile={null}
         />
       )}
 
@@ -68,17 +62,9 @@ export default function MatchmakerDashboard({ onNavigateTab, onOpenChat }) {
         />
       )}
 
-      {/* STEP 3: SQUAD MODE */}
+      {/* STEP 3: DRAFT AND INVITE */}
       {currentStep === 3 && (
-        <Step3SquadMode
-          onSelectCreate={handleSquadModeCreate}
-          selectedGame={selectedGame}
-        />
-      )}
-
-      {/* STEP 4: AI MATCHMAKING & SQUAD BUILDER */}
-      {currentStep === 4 && (
-        <Step4AIDraft
+        <Step3AIDraft
           selectedGame={selectedGame}
           onNavigateTab={onNavigateTab}
           onOpenChat={onOpenChat}

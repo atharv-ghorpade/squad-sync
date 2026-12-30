@@ -72,15 +72,12 @@ export default function SquadsHub({ onOpenSquadChat }) {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-            <h2 style={{ fontSize: '22px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-              Competitive Squads
+            <h2 className="pageTitle">
+              Your squads
             </h2>
-            <span className="matchBadge">
-              ROSTER SYNC
-            </span>
           </div>
           <p style={{ color: 'var(--text2)', fontSize: '13px', margin: 0 }}>
-            Manage persistent rosters, tactical roles, and predicted team chemistry.
+            Invite players, manage members and open squad chat.
           </p>
         </div>
 
@@ -113,7 +110,7 @@ export default function SquadsHub({ onOpenSquadChat }) {
       {loading ? (
         <div style={{ padding: '60px 20px', textAlign: 'center', color: 'var(--text2)' }}>
           <Loader2 size={32} className="animate-spin" color="var(--cyan)" style={{ margin: '0 auto 12px' }} />
-          <p style={{ margin: 0, fontSize: '13px', fontFamily: 'var(--font-geistmono)' }}>Loading competitive squads...</p>
+          <p style={{ margin: 0, fontSize: '13px', fontFamily: 'var(--font-geistmono)' }}>Loading squads...</p>
         </div>
       ) : !user ? (
         <div
@@ -138,9 +135,9 @@ export default function SquadsHub({ onOpenSquadChat }) {
           }}
         >
           <Shield size={36} color="var(--text2)" style={{ margin: '0 auto 12px' }} />
-          <h3 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 4px 0', fontFamily: "'Space Grotesk', sans-serif" }}>No Active Squads Found</h3>
+          <h3 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 4px 0', fontFamily: "'Space Grotesk', sans-serif" }}>No squads yet</h3>
           <p style={{ color: 'var(--text2)', fontSize: '13px', maxWidth: '440px', margin: '0 auto 16px' }}>
-            Form a new competitive squad or draft candidates through the AI Matchmaker to start competing.
+            Create a squad here, or find teammates in the Matchmaker.
           </p>
           <button
             type="button"
@@ -148,13 +145,13 @@ export default function SquadsHub({ onOpenSquadChat }) {
             onClick={() => setIsCreateModalOpen(true)}
             style={{ padding: '8px 20px', fontSize: '13px' }}
           >
-            <Plus size={14} /> Create Your First Squad
+            <Plus size={14} /> Create your first squad
           </button>
         </div>
       ) : (
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 360px), 1fr))',
           gap: '16px'
         }}>
           {squads.map((squad) => (

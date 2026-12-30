@@ -74,7 +74,7 @@ function ReportUserModal({ isOpen, onClose, targetUser, onReportSubmitted }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
           <ShieldAlert color="var(--rose)" size={22} />
           <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600, color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif" }}>
-            Report Player Conduct (BR-6)
+            Report player
           </h3>
         </div>
 
@@ -83,7 +83,7 @@ function ReportUserModal({ isOpen, onClose, targetUser, onReportSubmitted }) {
             <CheckCircle2 color="#10b981" size={38} style={{ marginBottom: '10px' }} />
             <h4 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 6px 0', fontFamily: "'Space Grotesk', sans-serif" }}>Report Submitted</h4>
             <p style={{ color: 'var(--text2)', fontSize: '13px', margin: 0 }}>
-              Admins will review this report against community guidelines within the 48-hour SLA (BR-6).
+              An admin will review your report within 48 hours.
             </p>
           </div>
         ) : (
@@ -100,7 +100,7 @@ function ReportUserModal({ isOpen, onClose, targetUser, onReportSubmitted }) {
             }}>
               Reporting gamer: <strong style={{ color: '#ffffff' }}>{targetName}</strong>
               <div style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Per Business Rule BR-2, networking will be restricted upon moderation review.
+                We will let the admins decide what happens next.
               </div>
             </div>
 
@@ -145,13 +145,13 @@ function ReportUserModal({ isOpen, onClose, targetUser, onReportSubmitted }) {
 
             <div className="formGroup" style={{ marginBottom: '22px' }}>
               <label style={{ display: 'block', fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)', marginBottom: '6px' }}>
-                INCIDENT DETAILS & CONTEXT
+                What happened?
               </label>
               <textarea
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 rows={4}
-                placeholder="Provide match context, chat remarks, or timestamps to aid administrative review..."
+                placeholder="Describe what happened and when..."
                 style={{
                   width: '100%',
                   boxSizing: 'border-box',

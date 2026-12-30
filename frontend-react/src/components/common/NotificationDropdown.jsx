@@ -188,12 +188,7 @@ export default function NotificationDropdown({ onNavigateTab }) {
 
       {/* DROPDOWN POPUP */}
       {isOpen && (
-        <div style={{
-          position: 'absolute',
-          top: '48px',
-          right: 0,
-          width: '360px',
-          maxWidth: 'calc(100vw - 32px)',
+        <div className="notificationMenu" style={{
           background: 'rgba(10, 15, 29, 0.98)',
           backdropFilter: 'blur(20px)',
           border: '1px solid rgba(34, 211, 238, 0.3)',
@@ -216,7 +211,7 @@ export default function NotificationDropdown({ onNavigateTab }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Bell size={15} color="#22d3ee" />
               <strong style={{ fontSize: '13px', color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif" }}>
-                Notifications & Squad Alerts
+                Notifications
               </strong>
             </div>
             {totalBadgeCount > 0 ? (
@@ -354,9 +349,14 @@ export default function NotificationDropdown({ onNavigateTab }) {
 
             {/* SQUAD & FRIEND ACTIVITY NOTIFICATIONS */}
             <div>
-              <div style={{ padding: '4px 6px 8px', fontSize: '11px', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Squad & Match Activity
-              </div>
+              {activityNotifs.length > 0 && (
+                <div style={{ padding: '4px 6px 8px', fontSize: '11px', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Activity
+                </div>
+              )}
+              {activityNotifs.length + pendingRequests.length === 0 && (
+                <p style={{ padding: '16px', textAlign: 'center', fontSize: '13px' }}>Nothing new right now.</p>
+              )}
 
               {activityNotifs.map((notif) => {
                 const isUnread = !notif.read;
@@ -450,7 +450,7 @@ export default function NotificationDropdown({ onNavigateTab }) {
                 gap: '4px',
               }}
             >
-              <span>View Friends & Network Hub</span>
+              <span>See all friends</span>
               <ArrowRight size={13} />
             </button>
           </div>

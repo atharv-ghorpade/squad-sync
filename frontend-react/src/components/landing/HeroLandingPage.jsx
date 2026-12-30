@@ -1,50 +1,44 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  Bot, 
-  Shield, 
-  Zap, 
-  Sparkles, 
-  Users, 
-  ArrowRight, 
-  CheckCircle2,
-  Radio,
-  Crosshair
-} from 'lucide-react';
+import { Dna, Shield, Users, ArrowRight, Crosshair } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
 
 const GAMES = [
   { id: 'VALORANT', name: 'VALORANT', logo: '/assets/game-logo/VALO.png', tag: 'Tactical 5v5' },
-  { id: 'Apex Legends', name: 'Apex Legends', logo: '/assets/game-logo/APEX Legends.png', tag: 'Battle Royale' },
-  { id: 'Rainbow Six Siege', name: 'Rainbow Six Siege', logo: '/assets/game-logo/Rainbow Six.png', tag: 'Siege & Breach' },
-  { id: 'CS2', name: 'Counter Strike 2', logo: '/assets/game-logo/CS2.png', tag: 'Defuse 5v5' },
-  { id: 'Call of Duty', name: 'Call of Duty', logo: '/assets/game-logo/COD.png', tag: 'Warzone FPS' },
-  { id: 'PUBG', name: 'PUBG', logo: '/assets/game-logo/pubg-logo.svg', tag: 'Squad Survival' },
+  { id: 'Apex Legends', name: 'Apex Legends', logo: '/assets/game-logo/APEX Legends.png', tag: 'Battle royale' },
+  { id: 'CS2', name: 'Counter-Strike 2', logo: '/assets/game-logo/CS2.png', tag: 'Tactical 5v5' },
+  { id: 'Rainbow Six Siege', name: 'Rainbow Six Siege', logo: '/assets/game-logo/Rainbow Six.png', tag: 'Tactical 5v5' },
+  { id: 'Call of Duty', name: 'Call of Duty', logo: '/assets/game-logo/COD.png', tag: 'FPS and Warzone' },
+];
+
+const STEPS = [
+  { title: 'Answer 5 questions', desc: 'Your answers become your Gamer DNA: how you lead, communicate and play.' },
+  { title: 'Pick your game', desc: 'See players of that game, each with a match score.' },
+  { title: 'Draft and invite', desc: 'Pick up to four teammates. They join once they accept.' },
 ];
 
 const FEATURES = [
   {
-    icon: <Bot size={24} color="#22d3ee" />,
-    title: 'Neural Gamer DNA™',
-    desc: 'Analyzes 18 behavioral vectors including comms frequency, clutch composure, aggression profile, and agent versatility to construct mathematically synergistic rosters.',
+    icon: <Dna size={24} color="#22d3ee" />,
+    title: 'Gamer DNA™',
+    desc: 'A short survey scores your leadership, aggression, communication and game sense, and suggests a role that fits you.',
   },
   {
-    icon: <Shield size={24} color="#8b5cf6" />,
-    title: 'Zero Toxicity Guarantee',
-    desc: 'Pre-queue sentiment analysis and historical tilt telemetry filter out rage-quitters, blame-throwers, and toxic teammates before you ever enter agent select.',
+    icon: <Users size={24} color="#8b5cf6" />,
+    title: 'Squads with chat',
+    desc: 'Build a squad of up to five, see how well you fit together, and plan your next game in squad chat.',
   },
   {
-    icon: <Radio size={24} color="#10b981" />,
-    title: 'Live Voice Comms & Telemetry',
-    desc: 'Instant low-latency WebSocket party channels with automated push-to-talk integration and live in-game role coordination telemetry.',
+    icon: <Shield size={24} color="#10b981" />,
+    title: 'You choose who you play with',
+    desc: 'Nobody is added to a squad without accepting, and you can report players who behave badly.',
   },
 ];
 
 
-export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
+export default function HeroLandingPage({ onGetStarted }) {
   const { isAuthenticated, openRegisterModal } = useAuth();
-  const [liveSynergy, setLiveSynergy] = useState('96.4%');
-  const [mousePos, setMousePos] = useState({ x: -200, y: -200 });
+  const glowRef = useRef(null);
 
   // Interactive Draggable Controller State
   const [controllerDrag, setControllerDrag] = useState({ x: 0, y: 0 });
@@ -115,19 +109,12 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
     };
   }, [isDraggingController]);
 
-  // Real-time live match synergy simulation (fluctuates between 95% and 98%)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const randomSynergy = (95.2 + Math.random() * 2.8).toFixed(1);
-      setLiveSynergy(`${randomSynergy}%`);
-    }, 3800);
-    return () => clearInterval(timer);
-  }, []);
-
   // Ambient cursor glow tracker
   useEffect(() => {
     const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+      if (!glowRef.current) return;
+      glowRef.current.style.left = `${e.clientX}px`;
+      glowRef.current.style.top = `${e.clientY}px`;
     };
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
@@ -151,39 +138,27 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
       {/* CURSOR GLOW */}
       <div
         className="cursorGlow"
-        id="cursorGlow"
-        style={{
-          left: `${mousePos.x}px`,
-          top: `${mousePos.y}px`,
-        }}
+        ref={glowRef}
+        style={{ left: '-200px', top: '-200px' }}
       />
 
       {/* =========================================
-          HERO SECTION (BALANCED & PROPORTIONATE)
+          HERO SECTION
       ========================================= */}
       <section id="hero" className="hero">
         <div className="heroInner">
           {/* HERO LEFT COLUMN */}
           <div className="heroContent">
-            {/* TAG */}
-            <p className="tag">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v4l3 3" />
-              </svg>
-              AI-POWERED TEAMMATE MATCHMAKING
-            </p>
-
             {/* MAIN HEADLINE */}
             <h1>
               DOMINATE<br />
               EVERY LOBBY.<br />
-              <span>ZERO TOXICITY.</span>
+              <span>FIND YOUR SQUAD.</span>
             </h1>
 
             {/* HERO BODY TEXT */}
             <p className="heroText">
-              Squad Sync analyzes your Gamer DNA™, communication style, competitive mindset, preferred roles, schedule, and playstyle to build the perfect, high-synergy squad in seconds.
+              SquadSync matches you with teammates who fit the way you play. Answer five questions, pick your game, and invite the players you like.
             </p>
 
             {/* HERO BUTTONS */}
@@ -195,7 +170,7 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
                 onClick={handleActionClick}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}
               >
-                <span>{isAuthenticated ? 'Enter AI Matchmaker' : 'Create Free Profile'}</span>
+                <span>{isAuthenticated ? 'Find teammates' : 'Create free account'}</span>
                 <ArrowRight size={18} />
               </button>
 
@@ -206,121 +181,13 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
               >
                 <Crosshair size={16} color="var(--cyan)" />
-                <span>Explore Titles</span>
+                <span>See supported games</span>
               </button>
             </div>
 
-            {/* ACTIVE GAMERS TRUST PILL */}
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '12px',
-              padding: '8px 18px',
-              borderRadius: '9999px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              marginBottom: '20px',
-            }}>
-              <div style={{ display: 'flex' }}>
-                {['PH', 'OM', 'SV', 'CY'].map((initials, idx) => (
-                  <div key={idx} style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '50%',
-                    background: idx % 2 === 0 ? 'linear-gradient(135deg, #22d3ee, #0284c7)' : 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
-                    border: '2px solid #060911',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    color: '#ffffff',
-                    marginLeft: idx === 0 ? 0 : '-7px',
-                  }}>
-                    {initials}
-                  </div>
-                ))}
-              </div>
-              <div style={{ fontSize: '13px', color: '#cbd5e1' }}>
-                <strong style={{ color: '#22d3ee' }}>14+ Real Gamers</strong> in queue
-              </div>
-              <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 10px #10b981' }} />
-            </div>
-
-            {/* HERO FEATURE PILLARS MICRO-GRID (BALANCING THE BOTTOM-LEFT VOID) */}
-            <div className="heroPillarsGrid">
-              <div className="heroPillarCard">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <div style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '8px',
-                    background: 'rgba(34, 211, 238, 0.15)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#22d3ee'
-                  }}>
-                    <Bot size={15} />
-                  </div>
-                  <strong style={{ fontSize: '13px', color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif" }}>
-                    Neural DNA™
-                  </strong>
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
-                  18-factor behavioral playstyle & role telemetry.
-                </p>
-              </div>
-
-              <div className="heroPillarCard">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <div style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '8px',
-                    background: 'rgba(139, 92, 246, 0.15)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#8b5cf6'
-                  }}>
-                    <Shield size={15} />
-                  </div>
-                  <strong style={{ fontSize: '13px', color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif" }}>
-                    Zero Toxicity
-                  </strong>
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
-                  Tilt-free lobbies with temperament matching.
-                </p>
-              </div>
-
-              <div className="heroPillarCard">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <div style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '8px',
-                    background: 'rgba(16, 185, 129, 0.15)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#10b981'
-                  }}>
-                    <Zap size={15} />
-                  </div>
-                  <strong style={{ fontSize: '13px', color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif" }}>
-                    Sub-Second Sync
-                  </strong>
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
-                  Instant party formation with live voice channels.
-                </p>
-              </div>
-            </div>
           </div>
 
-          {/* HERO RIGHT (FLOATING CONTROLLER & LIVE PLAYERS & SQUADS CARD) */}
+          {/* HERO RIGHT (FLOATING CONTROLLER & HOW IT WORKS CARD) */}
           <div className="heroRight">
             {/* FLOATING & DRAGGABLE CONTROLLER */}
             <div 
@@ -346,72 +213,33 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
               />
             </div>
 
-            {/* PREVIEW CARD: LIVE PLAYERS & SQUADS */}
+            {/* HOW IT WORKS */}
             <div className="previewCard glassCard">
-              <div className="liveHeader">
-                <div className="liveDot" />
-                <h4>LIVE PLAYERS & SQUADS</h4>
-              </div>
-
-              <div className="matchScore" style={{ margin: '14px 0 16px' }}>
-                <div>
-                  <h1 style={{ color: 'var(--cyan)' }}>14+</h1>
-                  <p>Live Gamers</p>
-                </div>
-                <div className="divider" />
-                <div>
-                  <h1 style={{ color: 'var(--violet)' }}>6</h1>
-                  <p>Active Squads</p>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px', textAlign: 'left' }}>
-                <div style={{
-                  padding: '9px 12px',
-                  borderRadius: '12px',
-                  background: 'rgba(34, 211, 238, 0.08)',
-                  border: '1px solid rgba(34, 211, 238, 0.2)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                  <div>
-                    <strong style={{ fontSize: '13px', color: '#fff', display: 'block' }}>Phantom Vanguards</strong>
-                    <span style={{ fontSize: '11px', color: '#94a3b8' }}>VALORANT • 4/5 Roster</span>
-                  </div>
-                  <span className="matchBadge" style={{ fontSize: '10px', background: 'rgba(46, 213, 115, 0.15)', color: '#2ed573', borderColor: '#2ed573' }}>
-                    96% Synergy
-                  </span>
-                </div>
-
-                <div style={{
-                  padding: '9px 12px',
-                  borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                  <div>
-                    <strong style={{ fontSize: '13px', color: '#fff', display: 'block' }}>PhoenixCarry</strong>
-                    <span style={{ fontSize: '11px', color: '#94a3b8' }}>Duelist • Diamond 2</span>
-                  </div>
-                  <span style={{ fontSize: '11px', color: 'var(--cyan)', fontWeight: 600 }}>
-                    Ready to Queue
-                  </span>
-                </div>
-              </div>
-
-              <div className="progress">
-                <div className="progressFill" id="liveMatchProgress" style={{ width: '96%' }} />
-              </div>
-
-              <div className="matchInfo">
-                <p>Team Synergy <strong id="heroSynergy">{liveSynergy}</strong></p>
-                <p>Matchmaking Latency <strong>&lt; 100ms</strong></p>
-                <p>Voice Comms <strong>Active</strong></p>
-              </div>
+              <h2 style={{ fontSize: '20px', margin: '0 0 18px' }}>How it works</h2>
+              <ol style={{ listStyle: 'none', display: 'grid', gap: '18px' }}>
+                {STEPS.map((step, idx) => (
+                  <li key={step.title} style={{ display: 'flex', gap: '14px' }}>
+                    <span style={{
+                      flexShrink: 0,
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '10px',
+                      display: 'grid',
+                      placeItems: 'center',
+                      background: 'rgba(34, 211, 238, 0.12)',
+                      color: 'var(--cyan)',
+                      fontFamily: 'var(--font-heading)',
+                      fontWeight: 700,
+                    }}>
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <strong style={{ display: 'block', fontSize: '15px' }}>{step.title}</strong>
+                      <span style={{ fontSize: '14px', color: 'var(--text2)' }}>{step.desc}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
@@ -421,25 +249,25 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
           SUPPORTED GAMES SECTION
       ========================================= */}
       <section id="games" style={{ maxWidth: '1400px', margin: '0 auto', padding: '60px 24px', textAlign: 'center' }}>
-        <h2 className="sectionTitle">SUPPORTED GAMES</h2>
-        <p className="sectionSubtitle">Cross-platform intelligence tailored for top competitive titles.</p>
+        <h2 className="sectionTitle">Supported games</h2>
+        <p className="sectionSubtitle">Find teammates for the games you already play.</p>
 
         <div className="gameScroller">
           {GAMES.map((game) => (
-            <div
+            <button
               key={game.id}
+              type="button"
               className="game glassCard"
-              onClick={() => onSelectGame && onSelectGame(game.id)}
-              title={`Matchmake in ${game.name}`}
+              onClick={handleActionClick}
             >
               <div className="gameIcon">
-                <img src={game.logo} alt={`${game.name} Logo`} />
+                <img src={game.logo} alt="" />
               </div>
               <div style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: '16px', fontWeight: 700, color: '#fff' }}>{game.name}</div>
                 <div style={{ fontSize: '12px', color: 'var(--cyan)', fontWeight: 500 }}>{game.tag}</div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </section>
@@ -448,12 +276,12 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
           FEATURES SECTION (WHY SQUAD SYNC?)
       ========================================= */}
       <section id="features" style={{ maxWidth: '1400px', margin: '0 auto', padding: '60px 24px' }}>
-        <h2 className="sectionTitle">WHY SQUAD SYNC?</h2>
-        <p className="sectionSubtitle">Engineered from the ground up for high-ELO competitive players tired of coin-flip lobbies.</p>
+        <h2 className="sectionTitle">Why SquadSync?</h2>
+        <p className="sectionSubtitle">For players who are tired of random teammates.</p>
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
           gap: '24px',
           marginTop: '36px',
         }}>
@@ -501,10 +329,10 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
       <section className="cta" style={{ maxWidth: '1400px', margin: '0 auto', padding: '60px 24px' }}>
         <div className="glassCard ctaBox" style={{ textAlign: 'center', padding: '60px 32px', borderRadius: '24px' }}>
           <h2 style={{ fontSize: '38px', marginBottom: '14px', color: '#fff', fontFamily: "'Space Grotesk', sans-serif" }}>
-            Ready to Build Your Dream Squad?
+            Ready to build your squad?
           </h2>
           <p style={{ maxWidth: '600px', margin: '0 auto 28px', color: '#94a3b8', fontSize: '16px' }}>
-            Join competitive gamers using AI-powered matchmaking to climb ranks with zero toxicity.
+            Create a free account and answer five quick questions to start.
           </p>
           <button
             type="button"
@@ -512,7 +340,7 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
             onClick={handleActionClick}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '16px 36px' }}
           >
-            <span>{isAuthenticated ? 'Launch AI Matchmaker' : 'Create Free Profile'}</span>
+            <span>{isAuthenticated ? 'Find teammates' : 'Create free account'}</span>
             <ArrowRight size={18} />
           </button>
         </div>
@@ -541,10 +369,8 @@ export default function HeroLandingPage({ onGetStarted, onSelectGame }) {
           <a href="#hero">Overview</a>
           <a href="#games">Games</a>
           <a href="#features">Features</a>
-          <a href="https://discord.gg" target="_blank" rel="noopener noreferrer">Join Discord</a>
-          <a href="#">Support</a>
         </div>
-        <p>© 2026 Squad Sync. Built for Competitive Gamers.</p>
+        <p>© 2026 SquadSync</p>
       </footer>
     </div>
   );

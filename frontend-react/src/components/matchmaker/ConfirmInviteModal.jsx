@@ -45,15 +45,15 @@ export default function ConfirmInviteModal({ isOpen, onClose, squad, selectedGam
             </span>
             <span className="matchBadge" style={{ background: 'rgba(139, 92, 246, 0.2)', color: 'var(--violet)', borderColor: 'var(--violet)' }}>
               <Trophy size={12} style={{ marginRight: '4px' }} />
-              Predicted Synergy: {synergyScore ?? '—'}%
+              {synergyScore === null ? 'No score yet' : `${synergyScore}% match`}
             </span>
           </div>
 
           <h2 style={{ fontSize: '24px', color: '#fff', margin: '0 0 6px 0' }}>
-            Broadcast Squad Invitations
+            Send invitations
           </h2>
           <p style={{ color: 'var(--text2)', fontSize: '14px', margin: 0, lineHeight: 1.5 }}>
-            Create the squad and invite the following {squad.length} drafted candidates. They join when they accept:
+            This creates the squad. Players join when they accept.
           </p>
         </div>
 

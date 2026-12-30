@@ -30,9 +30,9 @@ export default function LoginForm() {
 
   return (
     <div style={{ textAlign: 'left' }}>
-      <h2 style={{ fontSize: '26px', marginBottom: '8px', color: '#fff' }}>Welcome Back</h2>
+      <h2 style={{ fontSize: '26px', marginBottom: '8px', color: '#fff' }}>Welcome back</h2>
       <p style={{ color: 'var(--text2)', fontSize: '14px', marginBottom: '24px' }}>
-        Log in to access your Gamer DNA™ & Squad Matchmaker.
+        Log in to find teammates and chat with your squads.
       </p>
 
       {status.message && (
@@ -205,7 +205,7 @@ export default function LoginForm() {
             textDecoration: 'underline',
           }}
         >
-          Register Free
+          Create one
         </button>
       </p>
     </div>

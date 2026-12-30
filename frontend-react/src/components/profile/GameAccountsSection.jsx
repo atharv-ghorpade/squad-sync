@@ -111,14 +111,14 @@ export default function GameAccountsSection({ onAccountUpdated }) {
       if (onAccountUpdated) onAccountUpdated();
     } catch (err) {
       console.error('Failed to sync account:', err);
-      alert(err.message || 'Failed to sync combat telemetry.');
+      alert(err.message || 'Could not update your stats.');
     } finally {
       setSyncingId(null);
     }
   };
 
   const handleUnlinkAccount = async (accountId) => {
-    if (!window.confirm('Are you sure you want to unlink this gaming account? Combat telemetry will no longer sync.')) {
+    if (!window.confirm('Are you sure you want to unlink this gaming account? Its stats will no longer update.')) {
       return;
     }
     setUnlinkingId(accountId);
@@ -247,7 +247,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
             window: window.open(url, '_blank', 'width=800,height=600'),
           };
         } else {
-          alert('Could not retrieve Steam OpenID URL. Check server configuration.');
+          alert('Steam sign-in is not available right now.');
         }
       } else {
         // Sandbox instant verification
@@ -289,32 +289,34 @@ export default function GameAccountsSection({ onAccountUpdated }) {
           </div>
           <div>
             <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-              Verified Game Accounts & Telemetry
+              Game accounts
             </h3>
             <span style={{ color: '#94a3b8', fontSize: '13px' }}>
-              Riot Games RSO, Valve Steam & native combat stats ingestion
+              Link an account to show your rank and stats
             </span>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="glassBtn"
-            onClick={() => setIsOAuthGuideOpen(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 14px',
-              fontSize: '12px',
-              color: '#38bdf8',
-              borderColor: 'rgba(56, 189, 248, 0.3)'
-            }}
-          >
-            <Key size={14} />
-            <span>OAuth Deployment Guide</span>
-          </button>
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              className="glassBtn"
+              onClick={() => setIsOAuthGuideOpen(true)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                fontSize: '12px',
+                color: '#38bdf8',
+                borderColor: 'rgba(56, 189, 248, 0.3)'
+              }}
+            >
+              <Key size={14} />
+              <span>Sign-in setup guide</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -323,7 +325,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
             style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', fontSize: '13px' }}
           >
             <Plus size={15} />
-            <span>Link Custom Account</span>
+            <span>Add manually</span>
           </button>
         </div>
       </div>
@@ -331,7 +333,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
       {/* QUICK OAUTH CONNECT HUB TILES */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
         gap: '14px',
         marginBottom: '24px'
       }}>
@@ -360,12 +362,11 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                 }}>
                   RIOT GAMES
                 </span>
-                <strong style={{ fontSize: '14px', color: '#ffffff' }}>Riot ID & API Key</strong>
               </div>
               <span style={{ fontSize: '11px', color: '#94a3b8' }}>Valorant • LoL</span>
             </div>
             <p style={{ color: '#cbd5e1', fontSize: '12px', margin: 0, lineHeight: 1.45 }}>
-              Link your Riot ID (e.g. PlayerName#NA1) verified via your Riot Developer API key.
+              Sign in with Riot to link your account.
             </p>
           </div>
 
@@ -388,7 +389,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
               }}
             >
               <Link2 size={12} />
-              <span>{oauthLoading === 'riot_live' ? 'Opening...' : 'Link via Riot ID'}</span>
+              <span>{oauthLoading === 'riot_live' ? 'Opening...' : 'Link Riot'}</span>
             </button>
             {import.meta.env.DEV && (
               <button
@@ -436,14 +437,13 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                   fontSize: '11px',
                   fontWeight: 700
                 }}>
-                  VALVE STEAM
+                  STEAM
                 </span>
-                <strong style={{ fontSize: '14px', color: '#ffffff' }}>Steam OpenID 2.0</strong>
               </div>
               <span style={{ fontSize: '11px', color: '#94a3b8' }}>CS2 • Dota 2</span>
             </div>
             <p style={{ color: '#cbd5e1', fontSize: '12px', margin: 0, lineHeight: 1.45 }}>
-              Verify cryptographic SteamID64 ownership or run instant sandbox telemetry verification.
+              Sign in with Steam to link your account.
             </p>
           </div>
 
@@ -466,7 +466,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
               }}
             >
               <ExternalLink size={12} />
-              <span>{oauthLoading === 'steam_live' ? 'Opening...' : 'Live OpenID Redirect'}</span>
+              <span>{oauthLoading === 'steam_live' ? 'Opening...' : 'Link Steam'}</span>
             </button>
             {import.meta.env.DEV && (
               <button
@@ -496,7 +496,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
       {loading ? (
         <div style={{ padding: '36px', textAlign: 'center', color: '#94a3b8' }}>
           <Loader2 size={28} className="spinner" style={{ margin: '0 auto 12px', color: '#22d3ee' }} />
-          <span>Synchronizing linked accounts...</span>
+          <span>Loading your accounts...</span>
         </div>
       ) : accounts.length === 0 ? (
         /* EMPTY STATE BANNER */
@@ -521,35 +521,11 @@ export default function GameAccountsSection({ onAccountUpdated }) {
             <Gamepad2 size={26} />
           </div>
           <h4 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 6px 0', fontFamily: "'Space Grotesk', sans-serif" }}>
-            No Game Accounts Linked Yet
+            No accounts linked yet
           </h4>
-          <p style={{ color: '#94a3b8', fontSize: '13px', maxWidth: '440px', margin: '0 auto 20px' }}>
-            Link your Riot Games or Steam accounts to verify your rank, sync real-time combat performance (K/D, Winrate, Headshot %), and boost your AI squad synergy.
+          <p style={{ color: '#94a3b8', fontSize: '13px', maxWidth: '440px', margin: '0 auto' }}>
+            Link Riot or Steam above, or add an account manually.
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="glassBtn"
-              onClick={() => {
-                choosePlatform('riot');
-                setIsModalOpen(true);
-              }}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 18px', color: '#ff4655', borderColor: 'rgba(255, 70, 85, 0.4)' }}
-            >
-              <span>+ Connect Riot Games (Valorant)</span>
-            </button>
-            <button
-              type="button"
-              className="glassBtn"
-              onClick={() => {
-                choosePlatform('steam');
-                setIsModalOpen(true);
-              }}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 18px', color: '#22d3ee', borderColor: 'rgba(34, 211, 238, 0.4)' }}
-            >
-              <span>+ Connect Steam (CS2 / Dota 2)</span>
-            </button>
-          </div>
         </div>
       ) : (
         /* ACCOUNTS GRID */
@@ -644,7 +620,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                       className="glassBtn"
                       onClick={() => handleSyncAccount(acc.id)}
                       disabled={isSyncing}
-                      title="Sync live combat telemetry"
+                      title="Update stats"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -656,7 +632,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                       }}
                     >
                       <RefreshCw size={12} className={isSyncing ? 'spinner' : ''} />
-                      <span>{isSyncing ? 'Syncing...' : 'Sync Telemetry'}</span>
+                      <span>{isSyncing ? 'Syncing...' : 'Update stats'}</span>
                     </button>
 
                     <button
@@ -756,7 +732,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                         fontSize: '11px'
                       }}
                     >
-                      View Raw Telemetry
+                      View raw data
                     </button>
                   )}
                 </div>
@@ -821,10 +797,10 @@ export default function GameAccountsSection({ onAccountUpdated }) {
               </div>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-                  Link Game Platform
+                  Add a game account
                 </h3>
                 <span style={{ color: '#94a3b8', fontSize: '12px' }}>
-                  Verify ownership and sync real-time combat performance
+                  Accounts added here stay unverified until you sign in with Riot or Steam
                 </span>
               </div>
             </div>
@@ -863,8 +839,8 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                     }}
                     style={{ width: '100%', fontSize: '13px' }}
                   >
-                    <option value="riot">Riot Games (RSO)</option>
-                    <option value="steam">Valve Steam (OpenID)</option>
+                    <option value="riot">Riot Games</option>
+                    <option value="steam">Steam</option>
                     <option value="battlenet">Battle.net</option>
                     <option value="epic">Epic Games</option>
                   </select>
@@ -963,7 +939,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
                   style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 20px', fontSize: '13px' }}
                 >
                   {submitting ? <Loader2 size={14} className="spinner" /> : <Link2 size={14} />}
-                  <span>Verify & Link</span>
+                  <span>Add account</span>
                 </button>
               </div>
             </form>
@@ -989,7 +965,7 @@ export default function GameAccountsSection({ onAccountUpdated }) {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ fontSize: '16px', color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-                Combat Telemetry Payload ({selectedStatPayload.game_name})
+                Raw data ({selectedStatPayload.game_name})
               </h3>
               <button
                 type="button"

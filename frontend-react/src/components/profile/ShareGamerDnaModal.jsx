@@ -4,13 +4,7 @@ import {
   Copy, 
   Share2, 
   Check, 
-  X, 
-  Dna, 
-  Sparkles, 
-  MessageSquare,
-  ExternalLink,
-  ShieldCheck,
-  Zap
+  X
 } from 'lucide-react';
 
 const XIcon = ({ size = 15, color = "currentColor" }) => (
@@ -25,18 +19,15 @@ const RedditIcon = ({ size = 15, color = "currentColor" }) => (
   </svg>
 );
 
-export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
+export default function ShareGamerDnaModal({ dnaCard, user, profile, onClose }) {
   const canvasRef = useRef(null);
   const [downloading, setDownloading] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [copiedImage, setCopiedImage] = useState(false);
-  const [renderReady, setRenderReady] = useState(false);
 
-  const playerName = user?.display_name || user?.username || 'Pro Gamer';
-  const playerRank = user?.profile?.current_rank || 'Radiant';
-  const playerRegion = (user?.profile?.region || 'NA').toUpperCase();
-  const archetype = dnaCard?.personality || 'The Tactical Operator';
-  const primaryRole = dnaCard?.primary_role || 'Flex Operator';
+  const playerName = profile?.display_name || user?.username || 'Gamer';
+  const subtitle = [profile?.rank && `Rank: ${profile.rank}`, profile?.region && `Region: ${profile.region}`].filter(Boolean).join('  •  ');
+  const archetype = dnaCard?.personality || 'My play style';
+  const primaryRole = dnaCard?.primary_role || 'Flex';
   const secondaryRole = dnaCard?.secondary_role || 'Shotcaller';
 
   // 1. Draw High-Res Canvas Card (1200 x 675)
@@ -133,13 +124,12 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
 
     ctx.fillStyle = '#22d3ee';
     ctx.font = 'bold 12px "Space Grotesk", sans-serif';
-    ctx.fillText('◈  SQUADSYNC // VERIFIED GAMER DNA™', 66, 69);
+    ctx.fillText('◈  SQUADSYNC  //  GAMER DNA™', 66, 69);
 
     // Watermark ID on Top-Right
     ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
     ctx.font = '12px "Geist Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`NEURAL-ID: SS-DNA-${Math.abs(hashString(playerName)).toString(16).toUpperCase().padStart(8, '0')}`, width - 50, 68);
     ctx.textAlign = 'left';
 
     // --- Player Profile Row ---
@@ -171,12 +161,12 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
     // Player Subtitle: Rank, Region & Synergy
     ctx.fillStyle = '#94a3b8';
     ctx.font = '14px "Space Grotesk", sans-serif';
-    ctx.fillText(`Rank: ${playerRank}  •  Region: ${playerRegion}  •  Telemetry Sync: 100% Active`, 140, 158);
+    ctx.fillText(subtitle, 140, 158);
 
     // Archetype Title Banner
     ctx.fillStyle = '#22d3ee';
     ctx.font = 'bold 24px "Space Grotesk", sans-serif';
-    ctx.fillText(`Archetype: "${archetype}"`, 50, 218);
+    ctx.fillText(archetype, 50, 218);
 
     // Role Badges
     drawBadge(ctx, 50, 234, `PRIMARY: ${primaryRole.toUpperCase()}`, '#22d3ee', 'rgba(34, 211, 238, 0.15)');
@@ -199,7 +189,7 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 14px "Space Grotesk", sans-serif';
-    ctx.fillText('BEHAVIORAL DIMENSIONS & PSYCHOMETRICS', 50, startY - 12);
+    ctx.fillText('SCORES', 50, startY - 12);
 
     traits.forEach((t, i) => {
       const y = startY + (i * rowGap);
@@ -241,7 +231,7 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
     // AI Tactical Recommendation Header
     ctx.fillStyle = '#22d3ee';
     ctx.font = 'bold 15px "Space Grotesk", sans-serif';
-    ctx.fillText('⚡ AI TACTICAL PLAYSTYLE RECOMMENDATION', rightX + 24, 236);
+    ctx.fillText('⚡ PLAY STYLE', rightX + 24, 236);
 
     // Recommendation Text Body
     const playstyle = dnaCard?.recommended_playstyle || 
@@ -257,7 +247,7 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
 
     ctx.fillStyle = '#10b981';
     ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-    ctx.fillText('✔ COMPETITIVE STRENGTHS', rightX + 40, 372);
+    ctx.fillText('✔ STRENGTHS', rightX + 40, 372);
 
     const strengths = dnaCard?.strengths?.length > 0 
       ? dnaCard.strengths.slice(0, 2) 
@@ -275,7 +265,7 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
 
     ctx.fillStyle = '#f43f5e';
     ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-    ctx.fillText('⚠ TACTICAL FOCUS AREAS', rightX + 40, 482);
+    ctx.fillText('⚠ TO WORK ON', rightX + 40, 482);
 
     const weaknesses = dnaCard?.weaknesses?.length > 0 
       ? dnaCard.weaknesses.slice(0, 2) 
@@ -289,26 +279,9 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
     // --- Bottom Watermark Footer ---
     ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
     ctx.font = '13px "Geist Mono", monospace';
-    ctx.fillText('SQUADSYNC.GG  •  NEURAL CLUSTERING MATCHMAKER  •  COMPUTED VIA SCIKIT-LEARN', 50, height - 34);
+    ctx.fillText('Made with SquadSync', 50, height - 34);
 
-    ctx.fillStyle = '#22d3ee';
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 13px "Space Grotesk", sans-serif';
-    ctx.fillText('SHARE TO DISCORD / TWITTER / REDDIT ➔', width - 50, height - 34);
-    ctx.textAlign = 'left';
-
-    setRenderReady(true);
-  }, [dnaCard, user, playerName, playerRank, playerRegion, archetype, primaryRole, secondaryRole]);
-
-  // Helper: Hash string to int for pseudo-unique neural IDs
-  const hashString = (str) => {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
-      hash |= 0;
-    }
-    return hash;
-  };
+  }, [dnaCard, user, playerName, subtitle, archetype, primaryRole, secondaryRole]);
 
   // Helper: Draw rounded rectangle
   function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
@@ -401,14 +374,6 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
     }
   };
 
-  // Action: Copy Share Link
-  const handleCopyLink = () => {
-    const shareUrl = `${window.location.origin}/?tab=profile&user=${encodeURIComponent(playerName)}`;
-    navigator.clipboard.writeText(shareUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 3000);
-  };
-
   // Action: Share to Twitter / X
   const handleTwitterShare = () => {
     const text = encodeURIComponent(
@@ -459,10 +424,10 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
             </div>
             <div>
               <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-                Export & Share Gamer DNA™ Card
+                Share your Gamer DNA™
               </h3>
               <span style={{ color: '#94a3b8', fontSize: '13px' }}>
-                Ultra HD (1200×675) holographic card formatted for Discord, Twitter, and Reddit
+                Download or copy this image, or post it online
               </span>
             </div>
           </div>
@@ -587,43 +552,6 @@ export default function ShareGamerDnaModal({ dnaCard, user, onClose }) {
         </div>
 
         {/* VIRAL SHARE FOOTER BAR */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-          padding: '14px 18px',
-          borderRadius: '14px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.06)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ShieldCheck size={16} color="#22d3ee" />
-            <span style={{ fontSize: '13px', color: '#94a3b8' }}>
-              Your card includes verified cryptographic synergy telemetry.
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: copiedLink ? '#10b981' : '#22d3ee',
-              fontSize: '13px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            {copiedLink ? <Check size={14} /> : <ExternalLink size={14} />}
-            <span>{copiedLink ? 'Link Copied!' : 'Copy Public Profile Link'}</span>
-          </button>
-        </div>
       </div>
     </div>
   );

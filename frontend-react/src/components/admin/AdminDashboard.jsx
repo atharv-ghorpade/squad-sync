@@ -27,7 +27,7 @@ function calculateSlaStatus(createdAtStr) {
 
   if (remainingHours <= 0) {
     return {
-      label: `SLA Overdue (${Math.abs(remainingHours)}h late)`,
+      label: `Overdue (${Math.abs(remainingHours)}h late)`,
       isOverdue: true,
       remainingHours
     };
@@ -154,9 +154,9 @@ function AdminDashboard() {
     return (
       <div className="glassCard" style={{ padding: '60px 24px', textAlign: 'center', maxWidth: '600px', margin: '40px auto' }}>
         <ShieldAlert size={48} color="var(--rose)" style={{ marginBottom: '16px' }} />
-        <h2 style={{ color: '#fff', fontSize: '20px', marginBottom: '8px', fontFamily: "'Space Grotesk', sans-serif" }}>Restricted Access (BR-4)</h2>
+        <h2 style={{ color: '#fff', fontSize: '20px', marginBottom: '8px', fontFamily: "'Space Grotesk', sans-serif" }}>Admins only</h2>
         <p style={{ color: 'var(--text2)', fontSize: '14px' }}>
-          This console is strictly reserved for platform administrators.
+          You need an admin account to see this page.
         </p>
       </div>
     );
@@ -174,14 +174,11 @@ function AdminDashboard() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
               <ShieldAlert color="var(--cyan)" size={24} />
               <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#ffffff', margin: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
-                Platform Administration & Moderation Console
+                Admin
               </h1>
-              <span className="matchBadge">
-                LEVEL 4 ROOT
-              </span>
             </div>
             <p style={{ color: 'var(--text2)', margin: 0, fontSize: '13px' }}>
-              Enforcing Community Guidelines, 48-Hour Conduct Resolution SLAs (BR-6), and Account State Moderation (BR-4).
+              Manage accounts and answer player reports within 48 hours.
             </p>
           </div>
 
@@ -196,7 +193,7 @@ function AdminDashboard() {
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', padding: '8px 16px' }}
           >
             <RefreshCw size={13} />
-            <span>Refresh Telemetry</span>
+            <span>Refresh</span>
           </button>
         </div>
       </div>
@@ -223,7 +220,7 @@ function AdminDashboard() {
       {/* KPI METRIC CARDS */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
         gap: '14px',
         marginBottom: '24px'
       }}>
@@ -284,7 +281,7 @@ function AdminDashboard() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: (analytics?.pending_reports || 0) > 0 ? 'var(--rose)' : 'var(--text-muted)', fontWeight: 600 }}>
-              PENDING TICKETS
+              OPEN REPORTS
             </span>
             <AlertTriangle size={16} color={(analytics?.pending_reports || 0) > 0 ? 'var(--rose)' : 'var(--text-muted)'} />
           </div>
@@ -323,7 +320,7 @@ function AdminDashboard() {
           }}
         >
           <Users size={15} color={activeSubTab === 'users' ? 'var(--cyan)' : 'currentColor'} />
-          <span>User Accounts & Security ({users.length})</span>
+          <span>Users ({users.length})</span>
         </button>
 
         <button
@@ -347,7 +344,7 @@ function AdminDashboard() {
           }}
         >
           <AlertTriangle size={15} color={activeSubTab === 'reports' ? 'var(--cyan)' : 'currentColor'} />
-          <span>Moderation Tickets (BR-6 SLA)</span>
+          <span>Reports</span>
           {(analytics?.pending_reports || 0) > 0 && (
             <span style={{
               background: 'rgba(244, 63, 94, 0.2)',
@@ -593,7 +590,7 @@ function AdminDashboard() {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontFamily: 'var(--font-geistmono)', color: 'var(--text2)' }}>
               <Clock size={14} color="var(--cyan)" />
-              <span>BR-6 48-Hour Resolution SLA</span>
+              <span>Answer within 48 hours</span>
             </div>
           </div>
 

@@ -89,7 +89,7 @@ export default function FriendCard({ friend, onFriendRemoved, onOpenChat, onRepo
               </span>
             )}
             <span style={{ fontSize: '11px', fontFamily: 'var(--font-geistmono)', color: isOnline ? '#10b981' : 'var(--text-muted)' }}>
-              • {isOnline ? 'ONLINE' : 'OFFLINE'}
+              • {isOnline ? 'Online' : 'Offline'}
             </span>
           </div>
         </div>
@@ -108,7 +108,8 @@ export default function FriendCard({ friend, onFriendRemoved, onOpenChat, onRepo
               role: friend.primary_role || 'Flex',
               isOnline
             })}
-            title="Chat with Friend"
+            title="Chat"
+            aria-label="Chat"
             style={{ padding: '6px 10px', fontSize: '12px' }}
           >
             <MessageSquare size={13} color="var(--cyan)" />
@@ -120,7 +121,8 @@ export default function FriendCard({ friend, onFriendRemoved, onOpenChat, onRepo
             type="button"
             className="glassBtn"
             onClick={() => onReportPlayer(friend)}
-            title="Report Player Conduct (BR-6)"
+            title="Report player"
+            aria-label="Report player"
             style={{ padding: '6px 10px', fontSize: '12px', color: 'var(--rose)' }}
           >
             <Shield size={13} />
@@ -132,7 +134,8 @@ export default function FriendCard({ friend, onFriendRemoved, onOpenChat, onRepo
           className="glassBtn"
           onClick={handleRemove}
           disabled={removing}
-          title="Remove Friend"
+          title="Remove friend"
+          aria-label="Remove friend"
           style={{ padding: '6px 10px', fontSize: '12px', color: '#f87171' }}
         >
           <UserMinus size={13} />

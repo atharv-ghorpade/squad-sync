@@ -48,7 +48,7 @@ export default function FriendSearch({ onRequestSent }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search competitive gamers by username or gamer tag..."
+            placeholder="Search by username..."
             style={{
               width: '100%',
               boxSizing: 'border-box',
